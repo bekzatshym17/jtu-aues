@@ -88,6 +88,9 @@ def exam_needed(admission, target_percent):
 # Пороги итоговой оценки, как в таблице вуза (70 = стипендия)
 THRESHOLDS = [70, 75, 80, 85, 90, 95]
 
+# Экзамен меньше 50 баллов не сдан (FX), какой бы ни была формула.
+EXAM_MIN = 50
+
 
 def exam_matrix(rd_rounded):
     """Сколько баллов нужно на экзамене для каждого порога. None = недостижимо."""
@@ -97,7 +100,7 @@ def exam_matrix(rd_rounded):
         if need > 100:
             row.append({"target": target, "need": None})
         else:
-            row.append({"target": target, "need": max(0, math.ceil(need))})
+            row.append({"target": target, "need": max(EXAM_MIN, math.ceil(need))})
     return row
 
 
@@ -173,10 +176,8 @@ def analyze_subject(subject, assumed_r2=None):
             need = exam_needed(rd_r, low)
             if need > 100:
                 status = "недостижимо"
-            elif need <= 0:
-                status = "уже обеспечено"
             else:
-                status = f"{math.ceil(round(need, 6))}"
+                status = f"{max(EXAM_MIN, math.ceil(round(need, 6)))}"
             needs.append({"letter": letter, "gpa": gpa, "target": low, "need": need, "status": status})
     out["exam_needs"] = needs
     out["rd_rounded"] = round(rd, 1) if rd is not None else None
