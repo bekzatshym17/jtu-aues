@@ -75,7 +75,7 @@
         function needFor(target, rd) {
             var need = (target - 0.6 * rd) / 0.4;
             if (need > 100) return null;
-            return Math.max(0, Math.ceil(need - 1e-6));
+            return Math.max(50, Math.ceil(need - 1e-6)); // экзамен меньше 50 не сдан
         }
         function tone(n) {
             if (n === null) return "none";

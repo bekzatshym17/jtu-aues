@@ -804,7 +804,7 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
       if (ik !== null && admitted === true) {
         var io = 0.6 * rd + 0.4 * ik;
         refs.io.textContent = fmt(io);
-        refs.letter.textContent = letterFor(io);
+        refs.letter.textContent = ik < 50 ? "FX" : letterFor(io); // экзамен меньше 50 не сдан
       } else {
         refs.io.textContent = ik !== null && admitted === false ? tr("noadm") : "—";
         refs.letter.textContent = "—";
@@ -815,7 +815,7 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
         var parts = THRESHOLDS.map(function (t) {
           var need = Math.ceil(Math.round(((t - 0.6 * rd) / 0.4) * 1e6) / 1e6);
           var label = t === 70 ? tr("stip") : t + "+";
-          return label + ": " + (need > 100 ? "—" : Math.max(0, need));
+          return label + ": " + (need > 100 ? "—" : Math.max(50, need));
         });
         setLine(needs, "info", tr("needs", { p: parts.join(" · ") }));
       } else {
