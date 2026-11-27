@@ -21,7 +21,8 @@
 
     <script>
     (function () {
-      var TXT = {{ {'subject': t('gpa.subject'), 'credits': t('gpa.credits'), 'avg': t('gpa.avg'), 'total': t('gpa.total'), 'empty': t('gpa.empty'), 'del': t('gpa.del')} | tojson }};
+      var TXT = {{ {'subject': t('gpa.subject'), 'credits': t('gpa.credits'), 'avg': t('gpa.avg'), 'total': t('gpa.total'), 'empty': t('gpa.empty'), 'del': t('gpa.del'), 'score': t('gpa.score'), 'letter': t('gpa.letter'), 'points': t('gpa.points')} | tojson }};
+      function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
       var SCALE = [[95, "A", 4.0], [90, "A-", 3.67], [85, "B+", 3.33], [80, "B", 3.0],
                    [75, "B-", 2.67], [70, "C+", 2.33], [65, "C", 2.0], [60, "C-", 1.67],
                    [55, "D+", 1.33], [50, "D", 1.0], [25, "FX", 0.5], [0, "F", 0.0]];
@@ -46,9 +47,10 @@
         el.className = "gpa-row";
         el.innerHTML =
           '<input type="text" placeholder="' + TXT.subject + '">' +
-          '<input type="text" inputmode="decimal" placeholder="' + TXT.credits + '">' +
-          '<input type="text" inputmode="decimal" placeholder="0–100">' +
-          '<div class="out">—</div><div class="out">—</div>' +
+          '<label class="gpa-f"><span>' + esc(TXT.credits) + '</span><input type="text" inputmode="decimal" placeholder="' + TXT.credits + '"></label>' +
+          '<label class="gpa-f"><span title="' + esc(TXT.score) + '">Балл</span><input type="text" inputmode="decimal" placeholder="0–100"></label>' +
+          '<div class="out" data-label="' + esc(TXT.letter) + '">—</div>' +
+          '<div class="out" data-label="' + esc(TXT.points) + '">—</div>' +
           '<button type="button" class="gpa-del" title="' + TXT.del + '">✕</button>';
         var inputs = el.querySelectorAll("input");
         var outs = el.querySelectorAll(".out");
