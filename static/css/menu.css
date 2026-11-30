@@ -542,6 +542,10 @@
     gap: 10px;
 }
 
+/* Видеоинструкция на странице «Как пользоваться» */
+.howto { margin: 18px 0 26px; }
+.howto video { display: block; width: 100%; max-width: 340px; aspect-ratio: 9 / 16; border-radius: 18px; background: #111; box-shadow: 0 14px 36px rgba(40, 10, 20, .18); }
+
 .footer-author {
     font-size: 12px;
     color: #8a8386;
