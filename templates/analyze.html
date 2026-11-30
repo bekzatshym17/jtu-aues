@@ -299,7 +299,7 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
     <main class="page">
         <h1>{{ t('an.h1') }}</h1>
         <p class="hint">{{ t('an.hint') }}</p>
-        <p class="hint"><a href="{{ url_for('table') }}">{{ t('an.link') }}</a></p>
+        <p class="hint"><a href="{{ url_for('table') }}">{{ t('an.link') }}</a> · <a href="{{ url_for('help_page') }}#video">{{ t('an.video') }}</a></p>
 
         <script>
         // Пришли с главной по карточке предмета: берём журнал, сохранённый на этом устройстве

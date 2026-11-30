@@ -6,6 +6,13 @@
         <h1>{{ t('help.h1') }}</h1>
         <p class="hint">{{ t('help.p') }}</p>
 
+        <div class="howto" id="video">
+            <h3>{{ t('help.video') }}</h3>
+            <video controls playsinline preload="metadata" poster="{{ url_for('static', filename='video/howto-' ~ lang ~ '.jpg') }}">
+                <source src="{{ url_for('static', filename='video/howto-' ~ lang ~ '.mp4') }}" type="video/mp4">
+            </video>
+        </div>
+
         <div class="subject">
             <h3>{{ t('help.1h') }}</h3>
             <p>{{ t('help.1p')|safe }}</p>
