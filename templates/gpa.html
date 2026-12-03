@@ -17,11 +17,22 @@
         </p>
 
         <div class="gpa-result" id="gpa-result">{{ t('gpa.empty') }}</div>
+
+        <div class="gpa-next">
+            <label>{{ t('gpa.next.q') }}
+                <select id="gpa-course">
+                    <option value="">—</option>
+                    {% for c, need in [(2, '1.7'), (3, '1.8'), (4, '1.9')] %}<option value="{{ c }}" data-need="{{ need }}">{{ t('gpa.next.c', c=c) }}</option>{% endfor %}
+                </select>
+            </label>
+            <p class="gpa-next-out" id="gpa-next-out"></p>
+            <p class="hint">{{ t('gpa.next.note') }}</p>
+        </div>
     </main>
 
     <script>
     (function () {
-      var TXT = {{ {'subject': t('gpa.subject'), 'credits': t('gpa.credits'), 'avg': t('gpa.avg'), 'total': t('gpa.total'), 'empty': t('gpa.empty'), 'del': t('gpa.del'), 'score': t('gpa.score'), 'letter': t('gpa.letter'), 'points': t('gpa.points')} | tojson }};
+      var TXT = {{ {'subject': t('gpa.subject'), 'credits': t('gpa.credits'), 'avg': t('gpa.avg'), 'total': t('gpa.total'), 'empty': t('gpa.empty'), 'del': t('gpa.del'), 'score': t('gpa.score'), 'letter': t('gpa.letter'), 'points': t('gpa.points'), 'ok': t('gpa.next.ok'), 'no': t('gpa.next.no')} | tojson }};
       function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
       var SCALE = [[95, "A", 4.0], [90, "A-", 3.67], [85, "B+", 3.33], [80, "B", 3.0],
                    [75, "B-", 2.67], [70, "C+", 2.33], [65, "C", 2.0], [60, "C-", 1.67],
@@ -89,11 +100,24 @@
           var avg = Math.round((sumScore / sumCr) * 10) / 10;
           resultEl.innerHTML = "GPA: <b>" + gpa.toFixed(2) + "</b><br>" + TXT.avg + ": " +
             avg + "<br>" + TXT.total + ": " + sumCr;
+          showNext(gpa);
         } else {
           resultEl.textContent = TXT.empty;
+          showNext(null);
         }
       }
 
+      // Перевод на следующий курс: порог из объявления деканата
+      var courseEl = document.getElementById("gpa-course"), nextEl = document.getElementById("gpa-next-out");
+      function showNext(gpa) {
+        var opt = courseEl.options[courseEl.selectedIndex];
+        if (gpa === null || !opt.value) { nextEl.textContent = ""; nextEl.className = "gpa-next-out"; return; }
+        var need = parseFloat(opt.dataset.need), ok = gpa >= need;
+        nextEl.textContent = (ok ? TXT.ok : TXT.no).replace("{c}", opt.value).replace("{n}", need.toFixed(1))
+          .replace("{g}", gpa.toFixed(2)).replace("{d}", (need - gpa).toFixed(2));
+        nextEl.className = "gpa-next-out " + (ok ? "ok" : "bad");
+      }
+      courseEl.addEventListener("change", update);
       document.getElementById("gpa-add").addEventListener("click", addRow);
       for (var i = 0; i < 6; i++) addRow();
     })();
