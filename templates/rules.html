@@ -19,6 +19,7 @@
             <div class="st" id="st" tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ t('rules.h1') }}">
                 <div class="st-bars" aria-hidden="true">{% for s in slides %}<span><i></i></span>{% endfor %}</div>
                 <div class="st-top"><span class="st-logo">JTU</span><span>{{ t('nav.rules') }}</span></div>
+                <button type="button" class="st-pause" id="st-pause" aria-label="{{ t('st.pause') }}" data-pause="{{ t('st.pause') }}" data-play="{{ t('st.play') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
                 {% for n, big, bg, fg, acc, src in slides %}
                 <section class="st-slide" data-bg="{{ bg }}" data-fg="{{ fg }}" aria-hidden="true">
                     <p class="st-cap">{{ t('st%dc' % n) }}</p>
@@ -45,8 +46,10 @@
     <script>
     (function () {
       var st = document.getElementById("st"), slides = st.querySelectorAll(".st-slide");
-      var bars = st.querySelectorAll(".st-bars i"), cur = 0, t0 = 0, D = 5000;
+      var bars = st.querySelectorAll(".st-bars i"), btn = document.getElementById("st-pause");
+      var cur = 0, done = 0, last = 0, D = 7000;      // done = ms shown of the current slide
       var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var paused = still, holding = false, downAt = 0;
       function countUp(el) {
         var txt = el.dataset.n;
         if (still || !/^\d+$/.test(txt)) { el.textContent = txt; return; }
@@ -66,26 +69,41 @@
         slides.forEach(function (x, k) { x.classList.toggle("on", k === cur); x.setAttribute("aria-hidden", k !== cur); });
         bars.forEach(function (b, k) { b.style.width = k < cur ? "100%" : "0"; });
         countUp(s.querySelector(".st-big"));
-        t0 = performance.now();
+        done = 0;
+      }
+      function setPaused(p) {
+        paused = p;
+        st.classList.toggle("paused", p);
+        btn.setAttribute("aria-label", p ? btn.dataset.play : btn.dataset.pause);
       }
       function tick(now) {
-        if (!still) {
-          var k = (now - t0) / D;
-          bars[cur].style.width = Math.min(100, k * 100) + "%";
-          if (k >= 1) show(cur + 1);
+        var dt = last ? now - last : 0;
+        last = now;
+        if (!paused && !holding && !document.hidden) {
+          done += dt;
+          if (done >= D) show(cur + 1);
         }
+        bars[cur].style.width = Math.min(100, done / D * 100) + "%";
         requestAnimationFrame(tick);
       }
+      btn.addEventListener("click", function (e) { e.stopPropagation(); setPaused(!paused); });
+      // press and hold = pause while held, a short tap = next / previous
+      st.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; holding = true; downAt = performance.now(); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { st.addEventListener(ev, function () { holding = false; }); });
       st.addEventListener("click", function (e) {
-        if (e.target.closest("a")) return;
+        if (e.target.closest("button, a")) return;
+        if (performance.now() - downAt > 250) return;   // it was a hold, not a tap
         var r = st.getBoundingClientRect();
         show(e.clientX - r.left < r.width / 3 ? cur - 1 : cur + 1);
       });
+      st.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       st.addEventListener("keydown", function (e) {
         if (e.key === "ArrowRight") show(cur + 1);
         if (e.key === "ArrowLeft") show(cur - 1);
+        if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
       });
       show(0);
+      setPaused(paused);
       requestAnimationFrame(tick);
     })();
     </script>
