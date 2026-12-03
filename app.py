@@ -164,6 +164,11 @@ def gpa():
     return render_template("gpa.html")
 
 
+@app.route("/rules")
+def rules():
+    return render_template("rules.html")
+
+
 @app.route("/help")
 def help_page():
     return render_template("help.html")
