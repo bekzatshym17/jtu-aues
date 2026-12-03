@@ -542,6 +542,47 @@
     gap: 10px;
 }
 
+/* Регламент: сторис */
+.stories-page { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 36px; align-items: start; }
+.st-wrap { position: sticky; top: 24px; }
+.st { position: relative; height: 640px; border-radius: 28px; overflow: hidden; color: #fff; background: var(--red);
+      cursor: pointer; user-select: none; transition: background .35s, color .35s; outline: none; box-shadow: 0 18px 40px rgba(60, 10, 20, .18); }
+.st:focus-visible { box-shadow: 0 0 0 3px var(--wine); }
+.st-bars { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 2; }
+.st-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.st-bars i { display: block; height: 100%; width: 0; background: currentColor; }
+.st.light .st-bars span { background: rgba(23, 23, 28, .15); }
+.st-top { position: absolute; top: 28px; left: 16px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; z-index: 2; }
+.st-logo { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--red); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+.st.light .st-logo { background: var(--red); color: #fff; }
+.st-slide { position: absolute; inset: 0; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; pointer-events: none; }
+.st-slide.on { opacity: 1; transform: none; }
+.st-cap { font-size: 17px; font-weight: 700; margin: 0; opacity: .9; }
+.st-big { font-size: 104px; font-weight: 800; line-height: .95; margin: 12px 0 6px; letter-spacing: -3px; }
+.st-unit { font-size: 26px; font-weight: 700; margin: 0; }
+.st-sub { font-size: 16px; line-height: 1.5; margin: 18px 0 0; opacity: .9; }
+.st-chips { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.st-chips span { font-size: 16px; font-weight: 700; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, .16); }
+.st.light .st-chips span { background: var(--bad-bg); color: var(--wine); }
+.st-src { position: absolute; left: 28px; right: 28px; bottom: 44px; font-size: 12px; margin: 0; opacity: .7; }
+.st-hint { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 12px; margin: 0; opacity: .6; }
+.st-list h2 { margin: 6px 0 14px; font-size: 22px; }
+.rule-row { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; }
+.rule-row summary { padding: 14px 16px; font-weight: 700; cursor: pointer; color: var(--wine); }
+.rule-row p { margin: 0 16px 10px; }
+.rule-row .rule-src { margin-bottom: 14px; }
+@media (max-width: 860px) {
+    .stories-page { grid-template-columns: 1fr; padding-top: 0; }
+    .st-wrap { position: static; margin: 0 calc(-1 * clamp(16px, 4vw, 24px)); }
+    .st { height: calc(100vh - 46px); height: calc(100svh - 46px); border-radius: 0; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .st, .st-slide { transition: none; } }
+
+/* Главная: кружок сторис */
+.story-ring { display: inline-flex; align-items: center; gap: 10px; margin: 0 auto 14px; color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+.story-ring span:first-child { width: 52px; height: 52px; border-radius: 50%; padding: 3px; background: conic-gradient(var(--red), #f07a3a, var(--red)); display: grid; place-items: center; }
+.story-ring b { width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 2px solid #fff; display: grid; place-items: center; color: var(--red); font-size: 12px; font-weight: 800; }
+
 /* GPA: перевод на следующий курс */
 .gpa-next { margin-top: 18px; }
 .gpa-next select { margin-left: 8px; padding: 8px 10px; border: 1px solid #c9c4c6; border-radius: var(--radius); font: inherit; font-size: 16px; }
