@@ -553,6 +553,13 @@
 .st-bars i { display: block; height: 100%; width: 0; background: currentColor; }
 .st.light .st-bars span { background: rgba(23, 23, 28, .15); }
 .st-top { position: absolute; top: 28px; left: 16px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; z-index: 2; }
+.st-pause { position: absolute; top: 26px; right: 12px; z-index: 3; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .18); color: inherit; display: grid; place-items: center; cursor: pointer; }
+.st.light .st-pause { background: rgba(23, 23, 28, .08); }
+.st-pause svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.st-pause .i-play { display: none; fill: currentColor; }
+.st.paused .st-pause .i-pause { display: none; }
+.st.paused .st-pause .i-play { display: block; }
+.st { -webkit-touch-callout: none; touch-action: manipulation; }
 .st-logo { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--red); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
 .st.light .st-logo { background: var(--red); color: #fff; }
 .st-slide { position: absolute; inset: 0; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; pointer-events: none; }
