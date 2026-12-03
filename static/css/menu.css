@@ -542,6 +542,10 @@
     gap: 10px;
 }
 
+/* Регламент: поиск и источник под карточкой */
+.rules-q { width: 100%; max-width: 420px; padding: 11px 14px; margin: 6px 0 18px; border: 1px solid #c9c4c6; border-radius: var(--radius); font: inherit; font-size: 16px; }
+.rule-src { margin-top: 8px; font-size: 13px; color: #6f6a6c; }
+
 /* Видеоинструкция на странице «Как пользоваться» */
 .howto { margin: 18px 0 26px; }
 .howto video { display: block; width: 100%; max-width: 340px; aspect-ratio: 9 / 16; border-radius: 18px; background: #111; box-shadow: 0 14px 36px rgba(40, 10, 20, .18); }
