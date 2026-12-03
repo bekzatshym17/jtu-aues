@@ -2,38 +2,91 @@
 {% block title %}{{ t('rules.title') }}{% endblock %}
 
 {% block content %}
-    <main class="page">
-        <h1>{{ t('rules.h1') }}</h1>
-        <p class="hint">{{ t('rules.p') }}</p>
-        <input type="search" id="rules-q" class="rules-q" placeholder="{{ t('rules.search') }}" aria-label="{{ t('rules.search') }}">
+{% set RED, WINE, INK, WASH = '#c8102e', '#7a0c1e', '#17171c', '#faf4f5' %}
+{% set slides = [
+    (1, '1,7', RED,  '#fff', '#fff', t('rules.10src')),
+    (2, '50',  '#fff', INK,  RED,    t('rules.src', n='8')),
+    (3, '0',   WINE, '#fff', '#fff', t('rules.src', n='8')),
+    (4, '100%', WASH, INK,   RED,    t('rules.src', n='8, 9.2')),
+    (5, '24',  INK,  '#fff', '#fff', t('rules.src', n='9.1')),
+    (6, '3',   RED,  '#fff', '#fff', t('rules.src', n='7')),
+    (7, '23:59', '#fff', INK, RED,   t('rules.src', n='4')),
+    (8, '60/40', WINE, '#fff', '#fff', t('rules.src', n='10')),
+    (9, '1',   WASH, INK,    RED,    t('rules.src', n='9.1')),
+] %}
+    <main class="page stories-page">
+        <div class="st-wrap">
+            <div class="st" id="st" tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ t('rules.h1') }}">
+                <div class="st-bars" aria-hidden="true">{% for s in slides %}<span><i></i></span>{% endfor %}</div>
+                <div class="st-top"><span class="st-logo">JTU</span><span>{{ t('nav.rules') }}</span></div>
+                {% for n, big, bg, fg, acc, src in slides %}
+                <section class="st-slide" data-bg="{{ bg }}" data-fg="{{ fg }}" aria-hidden="true">
+                    <p class="st-cap">{{ t('st%dc' % n) }}</p>
+                    <p class="st-big" style="color: {{ acc }}" data-n="{{ big }}">{{ big }}</p>
+                    <p class="st-unit">{{ t('st%du' % n) }}</p>
+                    {% if t('st%ds' % n) != 'st%ds' % n %}<p class="st-sub">{{ t('st%ds' % n) }}</p>{% endif %}
+                    {% if t('st%dk' % n) != 'st%dk' % n %}<div class="st-chips">{% for c in t('st%dk' % n).split('|') %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}
+                    <p class="st-src">{{ src }}</p>
+                </section>
+                {% endfor %}
+                <p class="st-hint">{{ t('st.hint') }}</p>
+            </div>
+        </div>
 
-        <div class="subject rule">
-            <h3>{{ t('rules.10h') }}</h3>
-            <p>{{ t('rules.10p') }}</p>
-            <p class="rule-src">{{ t('rules.10src') }}</p>
+        <div class="st-list">
+            <h2>{{ t('st.list') }}</h2>
+            <details class="rule-row"><summary>{{ t('rules.10h') }}</summary><p>{{ t('rules.10p') }}</p><p class="rule-src">{{ t('rules.10src') }}</p></details>
+            {% for i, sec in [(1, '8'), (2, '8, 9.2'), (3, '8, 10'), (4, '4'), (5, '5'), (6, '6'), (7, '7'), (8, '9.1'), (9, '9.1')] %}
+            <details class="rule-row"><summary>{{ t('rules.%dh' % i) }}</summary><p>{{ t('rules.%dp' % i) }}</p><p class="rule-src">{{ t('rules.src', n=sec) }}</p></details>
+            {% endfor %}
         </div>
-        {% for i, sec in [(1, '8'), (2, '8, 9.2'), (3, '8, 10'), (4, '4'), (5, '5'), (6, '6'), (7, '7'), (8, '9.1'), (9, '9.1')] %}
-        <div class="subject rule">
-            <h3>{{ t('rules.%dh' % i) }}</h3>
-            <p>{{ t('rules.%dp' % i) }}</p>
-            <p class="rule-src">{{ t('rules.src', n=sec) }}</p>
-        </div>
-        {% endfor %}
-        <p class="hint" id="rules-none" hidden>{{ t('rules.none') }}</p>
     </main>
 
     <script>
     (function () {
-      var q = document.getElementById("rules-q"), none = document.getElementById("rules-none");
-      var cards = Array.prototype.slice.call(document.querySelectorAll(".rule"));
-      q.addEventListener("input", function () {
-        var s = q.value.trim().toLowerCase(), shown = 0;
-        cards.forEach(function (c) {
-          var hit = !s || c.textContent.toLowerCase().indexOf(s) >= 0;
-          c.hidden = !hit; if (hit) shown++;
-        });
-        none.hidden = shown > 0;
+      var st = document.getElementById("st"), slides = st.querySelectorAll(".st-slide");
+      var bars = st.querySelectorAll(".st-bars i"), cur = 0, t0 = 0, D = 5000;
+      var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function countUp(el) {
+        var txt = el.dataset.n;
+        if (still || !/^\d+$/.test(txt)) { el.textContent = txt; return; }
+        var n = +txt, s = performance.now();
+        (function f(now) {
+          var k = Math.min(1, (now - s) / 700);
+          el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(f);
+        })(s);
+      }
+      function show(i) {
+        cur = (i + slides.length) % slides.length;
+        var s = slides[cur];
+        st.style.background = s.dataset.bg;
+        st.style.color = s.dataset.fg;
+        st.classList.toggle("light", s.dataset.fg !== "#fff");
+        slides.forEach(function (x, k) { x.classList.toggle("on", k === cur); x.setAttribute("aria-hidden", k !== cur); });
+        bars.forEach(function (b, k) { b.style.width = k < cur ? "100%" : "0"; });
+        countUp(s.querySelector(".st-big"));
+        t0 = performance.now();
+      }
+      function tick(now) {
+        if (!still) {
+          var k = (now - t0) / D;
+          bars[cur].style.width = Math.min(100, k * 100) + "%";
+          if (k >= 1) show(cur + 1);
+        }
+        requestAnimationFrame(tick);
+      }
+      st.addEventListener("click", function (e) {
+        if (e.target.closest("a")) return;
+        var r = st.getBoundingClientRect();
+        show(e.clientX - r.left < r.width / 3 ? cur - 1 : cur + 1);
       });
+      st.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") show(cur + 1);
+        if (e.key === "ArrowLeft") show(cur - 1);
+      });
+      show(0);
+      requestAnimationFrame(tick);
     })();
     </script>
 {% endblock %}
