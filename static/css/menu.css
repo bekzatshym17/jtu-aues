@@ -1090,3 +1090,4 @@ a.wh-soft:hover { border-color: var(--red); }
 .rule-q { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: var(--paper); }
 .rule-q:focus { outline: 2px solid var(--red); outline-offset: 1px; }
 .rule-none { color: var(--muted); }
+.fx-link { display: inline-block; margin-top: 10px; }
