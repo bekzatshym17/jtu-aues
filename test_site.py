@@ -19,7 +19,7 @@ assert letter_for(94.5) == ("A", 4.0) and letter_for(49.4) == ("FX", 0.5)
 assert all(isinstance(v, tuple) and len(v) == 2 and all(v) for v in STRINGS.values())
 
 c = site.app.test_client()
-for page in ["/", "/analyze", "/table", "/gpa", "/rules", "/help", "/where"]:
+for page in ["/", "/analyze", "/table", "/gpa", "/rules", "/help", "/where", "/fx"]:
     r = c.get(page + "?lang=kk")
     assert r.status_code == 200, page
     assert r.headers["X-Frame-Options"] == "DENY" and "frame-ancestors" in r.headers["Content-Security-Policy"]

@@ -205,6 +205,11 @@ def where():
     return render_template("where.html")
 
 
+@app.route("/fx")
+def fx():
+    return render_template("fx.html")
+
+
 @app.route("/help")
 def help_page():
     return render_template("help.html")
