@@ -46,6 +46,7 @@
             {% for i, src in [(11, t('ap.src', n='4')), (12, t('ap.src', n='4.1')), (13, t('ap.src', n='2.3, 6.2')), (14, t('ap.summer.src')), (15, t('ap.src', n='4.5'))] %}
             <details class="rule-row"><summary>{{ t('rules.%dh' % i) }}</summary><p>{{ t('rules.%dp' % i) }}</p><p class="rule-src">{{ src }}</p></details>
             {% endfor %}
+            <p class="rule-src">{{ t('rules.upd') }}</p>
         </div>
     </main>
 
