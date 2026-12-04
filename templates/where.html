@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ t('wh.title') }}{% endblock %}
+
+{% block content %}
+    <main class="page wh-page">
+        <h1>{{ t('wh.h1') }}</h1>
+        <p class="hint">{{ t('wh.p') }}</p>
+
+        <ul class="wh-list">
+            <li class="wh-row wh-main">
+                <div><b>{{ t('wh.cur') }}</b><span>{{ t('wh.cur.p') }}</span></div>
+            </li>
+            {% for what, place, room in [
+                ('wh.trans', 'wh.reg', 'А201'),
+                ('wh.docs', 'wh.reg', 'А321'),
+                ('wh.stip', 'wh.acc', 'А216'),
+                ('wh.fee', 'wh.acc', 'А214'),
+            ] %}
+            <li class="wh-row">
+                <div><b>{{ t(what) }}</b><span>{{ t(place) }}</span></div>
+                <span class="wh-room"><small>{{ t('wh.room') }}</small>{{ room }}</span>
+            </li>
+            {% endfor %}
+            <li class="wh-row">
+                <div><b>{{ t('wh.fx') }}</b><span>{{ t('wh.dept.p') }}</span></div>
+                <span class="wh-room wh-soft">{{ t('wh.dept') }}</span>
+            </li>
+        </ul>
+
+        <h2 class="wh-h2">{{ t('wh.online') }}</h2>
+        <ul class="wh-list">
+            {% for what, text in [('wh.sum', 'wh.sum.p'), ('wh.sick', 'wh.sick.p')] %}
+            <li class="wh-row">
+                <div><b>{{ t(what) }}</b><span>{{ t(text) }}</span></div>
+                <span class="wh-room wh-soft">Platonus</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <h2 class="wh-h2">{{ t('wh.leave') }}</h2>
+        <p class="wh-text">{{ t('wh.leave.p') }}</p>
+
+        <h2 class="wh-h2">{{ t('wh.dorm') }}</h2>
+        <ul class="wh-list">
+            {% for n, addr in [(1, 'Политехническая, 1'), (2, 'Зейін Шашкин, 14а'), (3, 'Зейін Шашкин, 14')] %}
+            <li class="wh-row">
+                <div><b>{{ t('wh.dorm.n', n=n) }}</b><span>{{ addr }}, Алматы</span></div>
+                <a class="wh-room wh-soft" href="https://2gis.kz/almaty/search/{{ ('Energo University общежитие №' ~ n)|urlencode }}" target="_blank" rel="noopener">{{ t('wh.map') }} ↗</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </main>
+{% endblock %}
