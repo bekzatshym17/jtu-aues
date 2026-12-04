@@ -39,6 +39,8 @@
 
         <div class="st-list">
             <h2>{{ t('st.list') }}</h2>
+            <input type="search" id="rule-q" class="rule-q" placeholder="{{ t('rules.q') }}" aria-label="{{ t('rules.q') }}">
+            <p class="rule-none" id="rule-none" hidden>{{ t('rules.q.none') }}</p>
             <details class="rule-row"><summary>{{ t('rules.10h') }}</summary><p>{{ t('rules.10p') }}</p><p class="rule-src">{{ t('rules.10src') }}</p></details>
             {% for i, sec in [(1, '8'), (2, '8, 9.2'), (3, '8, 10'), (4, '4'), (5, '5'), (6, '6'), (7, '7'), (8, '9.1'), (9, '9.1')] %}
             <details class="rule-row"><summary>{{ t('rules.%dh' % i) }}</summary><p>{{ t('rules.%dp' % i) }}</p><p class="rule-src">{{ t('rules.src', n=sec) }}</p></details>
@@ -108,6 +110,17 @@
         if (e.key === "ArrowRight") show(cur + 1);
         if (e.key === "ArrowLeft") show(cur - 1);
         if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+      });
+      var q = document.getElementById("rule-q"), rows = document.querySelectorAll(".rule-row");
+      q.addEventListener("input", function () {
+        var v = q.value.trim().toLowerCase(), hits = 0;
+        rows.forEach(function (r) {
+          var hit = !v || r.textContent.toLowerCase().indexOf(v) !== -1;
+          r.hidden = !hit;
+          r.open = !!v && hit;
+          if (hit) hits++;
+        });
+        document.getElementById("rule-none").hidden = hits > 0;
       });
       show(0);
       setPaused(paused);

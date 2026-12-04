@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('fx.title') }}{% endblock %}
+
+{% block content %}
+    <main class="page wh-page">
+        <h1>{{ t('fx.h1') }}</h1>
+        <p class="hint">{{ t('fx.p') }}</p>
+
+        {% for key, tone, steps in [('fx.fx', 'warn', ['fx.fx1', 'fx.fx2', 'fx.fx3']), ('fx.f', 'bad', ['fx.f1', 'fx.f2'])] %}
+        <section class="fx-card fx-{{ tone }}">
+            <h2>{{ t(key) }}</h2>
+            <ol>{% for s in steps %}<li>{{ t(s) }}</li>{% endfor %}</ol>
+        </section>
+        {% endfor %}
+
+        <section class="fx-card fx-calc">
+            <h2>{{ t('fx.calc') }}</h2>
+            <div class="fx-form">
+                <label>{{ t('fx.fac') }}
+                    <select id="fx-fac">
+                        <option value="28000">СИБ — 28 000 ₸</option>
+                        <option value="30000">IT — 30 000 ₸</option>
+                    </select>
+                </label>
+                <label>{{ t('fx.cr') }}
+                    <input id="fx-cr" type="number" min="1" max="60" value="5" inputmode="numeric">
+                </label>
+            </div>
+            <p class="fx-total">{{ t('fx.total') }}: <b id="fx-sum" aria-live="polite">140 000 ₸</b></p>
+            <p class="rule-src">{{ t('fx.cr.hint') }} {{ t('fx.price') }}</p>
+        </section>
+
+        <p><a href="{{ url_for('where') }}">{{ t('fx.where') }}</a></p>
+    </main>
+
+    <script>
+    (function () {
+        var fac = document.getElementById("fx-fac"), cr = document.getElementById("fx-cr"), out = document.getElementById("fx-sum");
+        function calc() {
+            var n = Math.max(0, Math.min(60, Math.floor(Number(cr.value) || 0)));
+            out.textContent = (n * Number(fac.value)).toLocaleString("ru-RU").replace(/ /g, " ") + " ₸";
+        }
+        fac.addEventListener("change", calc);
+        cr.addEventListener("input", calc);
+        calc();
+    })();
+    </script>
+{% endblock %}
