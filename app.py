@@ -1,4 +1,7 @@
 import re
+import threading
+import time
+from collections import defaultdict, deque
 
 from flask import Flask, g, jsonify, render_template, request
 
@@ -11,6 +14,27 @@ from platonus_parser import parse_platonus
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # до 20 МБ на загрузку: защита от перегрузки
 MAX_SHOTS = 10
+OCR_PER_MINUTE = 10                       # с одного IP
+OCR_SLOTS = threading.Semaphore(2)        # одновременно читаем не больше 2 загрузок
+_hits, _hits_lock = defaultdict(deque), threading.Lock()
+
+
+def too_many_uploads():
+    """True, если с этого IP за минуту уже было OCR_PER_MINUTE загрузок."""
+    # shortcut: IP из X-Forwarded-For можно подделать; при атаке — Cloudflare перед сайтом
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "?").split(",")[0].strip()
+    now = time.monotonic()
+    with _hits_lock:
+        q = _hits[ip]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= OCR_PER_MINUTE:
+            return True
+        q.append(now)
+        if len(_hits) > 5000:             # не копим память бесконечно
+            for k in [k for k, v in _hits.items() if not v or now - v[-1] > 60]:
+                del _hits[k]
+    return False
 
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; "
@@ -122,9 +146,13 @@ def analyze():
         if len(shots) > MAX_SHOTS:
             ocr_warnings.append(translate(g.lang, "an.err.many", n=MAX_SHOTS))
             shots = shots[:MAX_SHOTS]
-        if shots:
+        if shots and too_many_uploads():
+            ocr_error, shots = translate(g.lang, "an.err.slow"), []
+        if shots and not OCR_SLOTS.acquire(timeout=60):
+            ocr_error, shots = translate(g.lang, "an.err.busy"), []
+        elif shots:
             try:
-                ocr = read_screenshots([f.stream for f in shots])
+                ocr = read_screenshots([f.stream for f in shots], g.lang)
                 raw_text, mode = ocr["text"], ocr["mode"]
                 ocr_warnings, from_shots = ocr_warnings + ocr["warnings"], True
             except OcrError as exc:
@@ -132,6 +160,8 @@ def analyze():
             except Exception:                 # подробности только в лог сервера, не посетителю
                 app.logger.exception("OCR failed")
                 ocr_error = translate(g.lang, "an.err.read")
+            finally:
+                OCR_SLOTS.release()
 
         assumed = None
         if assumed_raw:

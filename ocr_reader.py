@@ -8,6 +8,7 @@
 ячейка остаётся пустой, а не «съезжает» влево.
 """
 import csv
+import contextvars
 import io
 import os
 import re
@@ -17,7 +18,14 @@ import tempfile
 
 from PIL import Image, ImageOps
 
+from i18n import translate
 from platonus_parser import layout_for
+
+_LANG = contextvars.ContextVar("ocr_lang", default="ru")   # язык сообщений для текущего запроса
+
+
+def _t(key, **kw):
+    return translate(_LANG.get(), key, **kw)
 
 try:  # скриншоты и фото с iPhone иногда в формате HEIC
     import pillow_heif
@@ -59,9 +67,9 @@ def _run_tesseract(image):
                 capture_output=True, text=True, timeout=150, env=env,
             )
         except FileNotFoundError:
-            raise OcrError("На сервере не установлен Tesseract.")
+            raise OcrError(_t("ocr.no_tess"))
         except subprocess.TimeoutExpired:
-            raise OcrError("Скриншот читался слишком долго. Попробуйте обрезать его.")
+            raise OcrError(_t("ocr.slow"))
     words = []
     reader = csv.DictReader(io.StringIO(proc.stdout), delimiter="\t", quoting=csv.QUOTE_NONE)
     for row in reader:
@@ -156,7 +164,7 @@ def read_image(file_obj, cache):
             raise ValueError("too many pixels")
         image = ImageOps.exif_transpose(image).convert("RGB")
     except Exception:
-        raise OcrError("Не удалось открыть файл как картинку.")
+        raise OcrError(_t("ocr.bad_img"))
     scale = TARGET_WIDTH / image.width
     image = image.resize((TARGET_WIDTH, max(1, int(image.height * scale))), Image.LANCZOS)
 
@@ -205,7 +213,7 @@ def read_image(file_obj, cache):
             else:
                 cols = cache.get(kind)
             if cols is None:
-                card["warnings"].append("не удалось найти колонки недель")
+                card["warnings"].append(_t("ocr.no_cols"))
                 state = None
                 continue
             state = "v1" if state == "h1" else "v2"
@@ -217,7 +225,7 @@ def read_image(file_obj, cache):
                 values = values[1:]
             cells, stray = _assign(values, cols)
             if stray:
-                card["warnings"].append("лишний текст в строке оценок: " + " ".join(stray))
+                card["warnings"].append(_t("ocr.stray", x=" ".join(stray)))
             weeks, tk = cells[:-1], cells[-1]
             if state == "v1":
                 card["w1"], card["tk1"], card["n1"] = weeks, tk, len(weeks)
@@ -359,8 +367,7 @@ def _verify(card, warnings):
             continue
         if value is None or abs(value - expected) > 1.01:
             warnings.append(
-                f"{card['stream']}, {label}: на скриншоте {shown or 'пусто'}, "
-                f"а по оценкам {round(expected, 2)}. Проверьте оценки этого предмета."
+                _t("ocr.mismatch", s=card["stream"], l=label, shown=shown or _t("ocr.empty"), exp=round(expected, 2))
             )
         fixed[key] = f"{expected:.2f}".rstrip("0").rstrip(".")
     return fixed
@@ -439,18 +446,18 @@ def _attach_finals(subjects, finals, warnings):
     elif unmatched:
         for fin in unmatched:
             warnings.append(
-                f"Итоговые оценки предмета «{fin['name'] or '?'}» не удалось привязать к предмету из текущих оценок. "
-                "Добавьте скриншот «Текущие оценки» этого предмета."
+                _t("ocr.unmatched", name=fin["name"] or "?")
             )
     if finals:
         for sub in subjects:
             if "final" not in sub:
-                warnings.append(f"Для предмета «{sub['name']}» нет скриншота «Итоговые оценки», РК1 и РК2 не заполнены.")
+                warnings.append(_t("ocr.no_final_for", name=sub["name"]))
     else:
-        warnings.append("Нет скриншота «Итоговые оценки»: РК1 и РК2 не заполнены, рейтинг допуска не посчитать.")
+        warnings.append(_t("ocr.no_finals"))
 
 
-def read_screenshots(files):
+def read_screenshots(files, lang="ru"):
+    _LANG.set(lang)
     """files: список файловых объектов. Возвращает dict(text, mode, warnings, subjects)."""
     cache = {}
     warnings = []
@@ -501,11 +508,10 @@ def read_screenshots(files):
     for sub in subjects:
         if not sub["titled"] and sub["name"] == sub["prefix"]:
             warnings.append(
-                f"У предмета {sub['prefix']} нет названия: на скриншоте «Текущие оценки» его не видно. "
-                "Добавьте скриншот «Итоговые оценки» этого предмета, название возьмётся оттуда."
+                _t("ocr.no_name", code=sub["prefix"])
             )
 
     if not subjects:
-        raise OcrError("Не нашли в скриншотах журнал. Откройте «Журнал» → «Текущие оценки» и сделайте скриншот.")
+        raise OcrError(_t("ocr.no_journal"))
     text, mode = build_text(subjects)
     return {"text": text, "mode": mode, "warnings": warnings, "subjects": subjects}
