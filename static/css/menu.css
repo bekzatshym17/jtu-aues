@@ -1068,3 +1068,25 @@ a.mc:active { transform: scale(0.98); }
 .wh-soft { font-size: 13px; font-weight: 700; background: var(--wash); color: var(--wine) !important; border: 1px solid var(--line); text-decoration: none; }
 a.wh-soft:hover { border-color: var(--red); }
 .wh-text { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; max-width: 72ch; }
+
+/* FX/F: шаги и калькулятор летнего семестра */
+.fx-card { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--wine); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+.fx-card h2 { font-size: 18px; margin: 0 0 8px; }
+.fx-card ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.fx-warn { border-left-color: #e0a020; }
+.fx-bad { border-left-color: var(--red); }
+.fx-form { display: flex; gap: 12px; flex-wrap: wrap; }
+.fx-form label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.fx-form select, .fx-form input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); min-width: 140px; }
+.fx-total { font-size: 18px; margin: 12px 0 6px; }
+.fx-total b { color: var(--red); font-size: 26px; }
+
+/* Главная: быстрые ссылки под кнопками */
+.quick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px auto 24px; padding: 0 16px; position: relative; }
+.quick a { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--wine); text-decoration: none; }
+.quick a:hover { border-color: var(--red); }
+
+/* Регламент: поиск */
+.rule-q { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; background: var(--paper); }
+.rule-q:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.rule-none { color: var(--muted); }
