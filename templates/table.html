@@ -2,27 +2,56 @@
 {% block title %}{{ t('ex.title') }}{% endblock %}
 
 {% block content %}
-    <main class="page">
+    <main class="page ex-page">
         <h1>{{ t('ex.h1') }}</h1>
         <p class="hint">{{ t('ex.p') }}</p>
 
-        <div class="table-wrap">
-            <table class="grades matrix">
+        <label class="ex-find">
+            <span>РД</span>
+            <input id="ex-rd" type="number" inputmode="numeric" min="0" max="100" placeholder="{{ t('ex.find') }}" aria-label="{{ t('ex.find') }}">
+        </label>
+        <p class="ex-msg" id="ex-msg" aria-live="polite"></p>
+
+        <table class="ex-table">
+            <thead>
                 <tr>
                     <th>РД</th>
                     {% for th in thresholds %}
-                    <th>{{ t('ex.th70') if th == 70 else th ~ "+" }}</th>
+                    <th>{{ th }}{% if th == 70 %}<small>{{ t('ex.stip') }}</small>{% endif %}</th>
                     {% endfor %}
                 </tr>
+            </thead>
+            <tbody>
                 {% for r in rows %}
-                <tr>
-                    <td><b>{{ r.rd }}</b></td>
+                <tr id="rd-{{ r.rd }}">
+                    <td>{{ r.rd }}</td>
                     {% for c in r.cells %}
-                    <td>{{ c.need if c.need is not none else "—" }}</td>
+                    {% set n = c.need %}
+                    <td class="{{ 'x' if n is none else 'e' if n <= 65 else 'm' if n <= 85 else 'h' }}">{{ '—' if n is none else n }}</td>
                     {% endfor %}
                 </tr>
                 {% endfor %}
-            </table>
-        </div>
+            </tbody>
+        </table>
+
+        <p class="ex-legend"><span class="e">{{ t('ex.lg.e') }}</span><span class="m">{{ t('ex.lg.m') }}</span><span class="h">{{ t('ex.lg.h') }}</span><span class="x">{{ t('ex.lg.x') }}</span></p>
+        <p class="ex-note">{{ t('ex.note') }}</p>
     </main>
+    <script>
+    (function () {
+        var input = document.getElementById("ex-rd"), msg = document.getElementById("ex-msg");
+        var LOW = {{ t('ex.low')|tojson }};
+        input.addEventListener("input", function () {
+            var on = document.querySelector(".ex-table tr.on");
+            if (on) on.classList.remove("on");
+            msg.textContent = "";
+            if (input.value === "") return;
+            var v = Math.round(Number(input.value));
+            if (v < 50) { msg.textContent = LOW; return; }
+            var row = document.getElementById("rd-" + Math.min(v, 100));
+            row.classList.add("on");
+            row.scrollIntoView({ block: "center", behavior: "smooth" });
+        });
+    })();
+    </script>
 {% endblock %}
