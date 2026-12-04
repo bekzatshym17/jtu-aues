@@ -9,7 +9,12 @@ from ocr_reader import OcrError, read_screenshots
 from platonus_parser import parse_platonus
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024   # до 30 МБ на загрузку
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # до 20 МБ на загрузку: защита от перегрузки
+MAX_SHOTS = 10
+
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; "
+       "form-action 'self'; frame-ancestors 'none'")
 
 
 @app.before_request
@@ -26,7 +31,19 @@ def pick_language():
 def remember_language(response):
     if getattr(g, "set_cookie", False):
         response.set_cookie("lang", g.lang, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    h = response.headers
+    h.setdefault("Content-Security-Policy", CSP)
+    h.setdefault("X-Frame-Options", "DENY")
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    h.setdefault("Strict-Transport-Security", "max-age=31536000")
     return response
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return translate(g.get("lang", DEFAULT_LANG), "an.err.big"), 413
 
 
 @app.context_processor
@@ -57,26 +74,6 @@ def build_payload(result):
             ],
         })
     return payload
-
-
-@app.route("/diag")
-def diag():
-    """Проверка сервера: установлен ли Tesseract и русский язык. Личных данных нет."""
-    import shutil, subprocess
-    info = {"tesseract": shutil.which("tesseract")}
-    try:
-        out = subprocess.run(["tesseract", "--version"], capture_output=True, text=True, timeout=10)
-        info["version"] = (out.stdout or out.stderr).splitlines()[0]
-        langs = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, timeout=10)
-        info["langs"] = [x for x in langs.stdout.split() if x in ("rus", "eng", "kaz")]
-    except Exception as exc:
-        info["error"] = f"{type(exc).__name__}: {exc}"
-    try:
-        from PIL import Image  # noqa: F401
-        info["pillow"] = "ok"
-    except Exception as exc:
-        info["pillow"] = f"{type(exc).__name__}: {exc}"
-    return jsonify(info)
 
 
 @app.route("/api/status", methods=["POST"])
@@ -121,16 +118,20 @@ def analyze():
         raw_text = request.form.get("raw_text", "")
         assumed_raw = request.form.get("assumed_r2", "").strip()
 
-        shots = [f for f in request.files.getlist("shots") if f and f.filename][:20]
+        shots = [f for f in request.files.getlist("shots") if f and f.filename]
+        if len(shots) > MAX_SHOTS:
+            ocr_warnings.append(translate(g.lang, "an.err.many", n=MAX_SHOTS))
+            shots = shots[:MAX_SHOTS]
         if shots:
             try:
                 ocr = read_screenshots([f.stream for f in shots])
                 raw_text, mode = ocr["text"], ocr["mode"]
-                ocr_warnings, from_shots = ocr["warnings"], True
+                ocr_warnings, from_shots = ocr_warnings + ocr["warnings"], True
             except OcrError as exc:
                 ocr_error = str(exc)
-            except Exception as exc:          # показываем настоящую причину, а не пустую страницу
-                ocr_error = f"Не удалось прочитать скриншот ({type(exc).__name__}: {exc})"
+            except Exception:                 # подробности только в лог сервера, не посетителю
+                app.logger.exception("OCR failed")
+                ocr_error = translate(g.lang, "an.err.read")
 
         assumed = None
         if assumed_raw:
@@ -175,4 +176,4 @@ def help_page():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()

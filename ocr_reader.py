@@ -40,6 +40,9 @@ NOISE_WORDS = (
 )
 
 
+MAX_PIXELS = 40_000_000   # длинный скриншот телефона ~1290×20000 = 26 млн
+
+
 class OcrError(Exception):
     pass
 
@@ -149,6 +152,8 @@ def read_image(file_obj, cache):
     """Читает один скриншот. Возвращает список событий: ('title', текст) и ('card', словарь)."""
     try:
         image = Image.open(file_obj)
+        if image.width * image.height > MAX_PIXELS:   # «сурет бомбасы» жадты толтырмасын
+            raise ValueError("too many pixels")
         image = ImageOps.exif_transpose(image).convert("RGB")
     except Exception:
         raise OcrError("Не удалось открыть файл как картинку.")
