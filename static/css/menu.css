@@ -1045,3 +1045,26 @@ a.mc:active { transform: scale(0.98); }
     .ex-table th { top: 46px; }
     .ex-table th small { display: none; }
 }
+
+/* «Кімге бару керек»: строка = вопрос слева, кабинет справа */
+.wh-page { max-width: 720px; }
+.wh-h2 { font-size: 18px; margin: 28px 0 10px; color: var(--wine); }
+.wh-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.wh-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 14px;
+}
+.wh-row div { display: grid; gap: 2px; min-width: 0; }
+.wh-row b { font-size: 15px; color: var(--ink); }
+.wh-row span { color: var(--muted); font-size: 14px; }
+.wh-main { border-left: 4px solid var(--red); background: var(--wash); }
+.wh-room {
+    flex: none; min-width: 76px; text-align: center;
+    font-size: 20px; font-weight: 800; color: var(--paper) !important; background: var(--red);
+    border-radius: var(--radius); padding: 6px 10px; line-height: 1.1;
+}
+.wh-room small { display: block; font-size: 10px; font-weight: 600; opacity: .85; }
+.wh-soft { font-size: 13px; font-weight: 700; background: var(--wash); color: var(--wine) !important; border: 1px solid var(--line); text-decoration: none; }
+a.wh-soft:hover { border-color: var(--red); }
+.wh-text { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; max-width: 72ch; }
