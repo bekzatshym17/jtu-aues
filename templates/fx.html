@@ -10,6 +10,7 @@
         <section class="fx-card fx-{{ tone }}">
             <h2>{{ t(key) }}</h2>
             <ol>{% for s in steps %}<li>{{ t(s) }}</li>{% endfor %}</ol>
+            {% if tone == 'bad' %}<p><a class="wh-room wh-soft fx-link" href="https://edu.aues.kz/" target="_blank" rel="noopener">Platonus ↗</a></p>{% endif %}
         </section>
         {% endfor %}
 
