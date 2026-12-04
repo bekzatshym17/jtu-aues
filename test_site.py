@@ -24,6 +24,7 @@ for page in ["/", "/analyze", "/table", "/gpa", "/rules", "/help", "/where", "/f
     assert r.status_code == 200, page
     assert r.headers["X-Frame-Options"] == "DENY" and "frame-ancestors" in r.headers["Content-Security-Policy"]
 assert c.get("/diag").status_code == 404
+assert "gc.zgo.at" in r.headers["Content-Security-Policy"] and "togatay.goatcounter.com/count" in r.get_data(as_text=True)
 
 # Защита загрузок
 big = c.post("/analyze?lang=kk", data={"shots": (io.BytesIO(b"x" * (21 * 1024 * 1024)), "a.png")})

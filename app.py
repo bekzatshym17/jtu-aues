@@ -36,8 +36,9 @@ def too_many_uploads():
                 del _hits[k]
     return False
 
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-       "img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; "
+GC = "https://togatay.goatcounter.com"  # visit counter, no cookies
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; "
+       f"img-src 'self' data: {GC}; connect-src 'self' {GC}; media-src 'self'; object-src 'none'; base-uri 'self'; "
        "form-action 'self'; frame-ancestors 'none'")
 
 
