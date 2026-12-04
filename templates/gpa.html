@@ -26,13 +26,14 @@
                 </select>
             </label>
             <p class="gpa-next-out" id="gpa-next-out"></p>
+            <p class="gpa-next-out" id="gpa-stip"></p>
             <p class="hint">{{ t('gpa.next.note') }}</p>
         </div>
     </main>
 
     <script>
     (function () {
-      var TXT = {{ {'subject': t('gpa.subject'), 'credits': t('gpa.credits'), 'avg': t('gpa.avg'), 'total': t('gpa.total'), 'empty': t('gpa.empty'), 'del': t('gpa.del'), 'score': t('gpa.score'), 'letter': t('gpa.letter'), 'points': t('gpa.points'), 'ok': t('gpa.next.ok'), 'no': t('gpa.next.no')} | tojson }};
+      var TXT = {{ {'subject': t('gpa.subject'), 'credits': t('gpa.credits'), 'avg': t('gpa.avg'), 'total': t('gpa.total'), 'empty': t('gpa.empty'), 'del': t('gpa.del'), 'score': t('gpa.score'), 'letter': t('gpa.letter'), 'points': t('gpa.points'), 'ok': t('gpa.next.ok'), 'no': t('gpa.next.no'), 'stOk': t('gpa.stip.ok'), 'stNo': t('gpa.stip.no'), 'stNote': t('gpa.stip.note')} | tojson }};
       function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
       var SCALE = [[95, "A", 4.0], [90, "A-", 3.67], [85, "B+", 3.33], [80, "B", 3.0],
                    [75, "B-", 2.67], [70, "C+", 2.33], [65, "C", 2.0], [60, "C-", 1.67],
@@ -78,10 +79,11 @@
       }
 
       function update() {
-        var sumPts = 0, sumCr = 0, sumScore = 0;
+        var sumPts = 0, sumCr = 0, sumScore = 0, scored = 0, low = 0;
         rows.forEach(function (r) {
           var cr = toNum(r.credits.value), sc = toNum(r.score.value);
           if (sc !== null && sc <= 100) {
+            scored++; if (sc < 70) low++;
             var s = scaleFor(sc);
             r.letter.textContent = s[1];
             r.points.textContent = s[2];
@@ -101,9 +103,11 @@
           resultEl.innerHTML = "GPA: <b>" + gpa.toFixed(2) + "</b><br>" + TXT.avg + ": " +
             avg + "<br>" + TXT.total + ": " + sumCr;
           showNext(gpa);
+          showStip(scored, low);
         } else {
           resultEl.textContent = TXT.empty;
           showNext(null);
+          showStip(0, 0);
         }
       }
 
@@ -116,6 +120,13 @@
         nextEl.textContent = (ok ? TXT.ok : TXT.no).replace("{c}", opt.value).replace("{n}", need.toFixed(1))
           .replace("{g}", gpa.toFixed(2)).replace("{d}", (need - gpa).toFixed(2));
         nextEl.className = "gpa-next-out " + (ok ? "ok" : "bad");
+      }
+      // Госстипендия: все оценки сессии не ниже 70 (C+), Академическая политика п. 4
+      var stipEl = document.getElementById("gpa-stip");
+      function showStip(scored, low) {
+        if (!scored) { stipEl.textContent = ""; stipEl.className = "gpa-next-out"; return; }
+        stipEl.textContent = (low ? TXT.stNo.replace("{n}", low) : TXT.stOk) + " · " + TXT.stNote;
+        stipEl.className = "gpa-next-out " + (low ? "bad" : "ok");
       }
       courseEl.addEventListener("change", update);
       document.getElementById("gpa-add").addEventListener("click", addRow);

@@ -5,14 +5,17 @@
 {% set RED, WINE, INK, WASH = '#c8102e', '#7a0c1e', '#17171c', '#faf4f5' %}
 {% set slides = [
     (1, '1,7', RED,  '#fff', '#fff', t('rules.10src')),
-    (2, '50',  '#fff', INK,  RED,    t('rules.src', n='8')),
+    (10, '70', '#fff', INK,  RED,    t('ap.src', n='4')),
+    (2, '50',  WASH, INK,    RED,    t('rules.src', n='8')),
     (3, '0',   WINE, '#fff', '#fff', t('rules.src', n='8')),
-    (4, '100%', WASH, INK,   RED,    t('rules.src', n='8, 9.2')),
-    (5, '24',  INK,  '#fff', '#fff', t('rules.src', n='9.1')),
-    (6, '3',   RED,  '#fff', '#fff', t('rules.src', n='7')),
+    (11, '45', '#fff', INK,  RED,    t('ap.src', n='2.3, 6.2')),
+    (4, '100%', INK, '#fff', '#fff', t('rules.src', n='8, 9.2')),
+    (5, '24',  RED,  '#fff', '#fff', t('rules.src', n='9.1')),
+    (6, '3',   WASH, INK,    RED,    t('rules.src', n='7')),
     (7, '23:59', '#fff', INK, RED,   t('rules.src', n='4')),
     (8, '60/40', WINE, '#fff', '#fff', t('rules.src', n='10')),
     (9, '1',   WASH, INK,    RED,    t('rules.src', n='9.1')),
+    (12, '28 000', INK, '#fff', '#fff', t('ap.summer.src')),
 ] %}
     <main class="page stories-page">
         <div class="st-wrap">
@@ -23,7 +26,7 @@
                 {% for n, big, bg, fg, acc, src in slides %}
                 <section class="st-slide" data-bg="{{ bg }}" data-fg="{{ fg }}" aria-hidden="true">
                     <p class="st-cap">{{ t('st%dc' % n) }}</p>
-                    <p class="st-big" style="color: {{ acc }}" data-n="{{ big }}">{{ big }}</p>
+                    <p class="st-big" style="color: {{ acc }}{% if big|length > 5 %}; font-size: 76px{% endif %}" data-n="{{ big }}">{{ big }}</p>
                     <p class="st-unit">{{ t('st%du' % n) }}</p>
                     {% if t('st%ds' % n) != 'st%ds' % n %}<p class="st-sub">{{ t('st%ds' % n) }}</p>{% endif %}
                     {% if t('st%dk' % n) != 'st%dk' % n %}<div class="st-chips">{% for c in t('st%dk' % n).split('|') %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}
@@ -39,6 +42,9 @@
             <details class="rule-row"><summary>{{ t('rules.10h') }}</summary><p>{{ t('rules.10p') }}</p><p class="rule-src">{{ t('rules.10src') }}</p></details>
             {% for i, sec in [(1, '8'), (2, '8, 9.2'), (3, '8, 10'), (4, '4'), (5, '5'), (6, '6'), (7, '7'), (8, '9.1'), (9, '9.1')] %}
             <details class="rule-row"><summary>{{ t('rules.%dh' % i) }}</summary><p>{{ t('rules.%dp' % i) }}</p><p class="rule-src">{{ t('rules.src', n=sec) }}</p></details>
+            {% endfor %}
+            {% for i, src in [(11, t('ap.src', n='4')), (12, t('ap.src', n='4.1')), (13, t('ap.src', n='2.3, 6.2')), (14, t('ap.summer.src')), (15, t('ap.src', n='4.5'))] %}
+            <details class="rule-row"><summary>{{ t('rules.%dh' % i) }}</summary><p>{{ t('rules.%dp' % i) }}</p><p class="rule-src">{{ src }}</p></details>
             {% endfor %}
         </div>
     </main>
