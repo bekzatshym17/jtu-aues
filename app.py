@@ -200,6 +200,11 @@ def rules():
     return render_template("rules.html")
 
 
+@app.route("/where")
+def where():
+    return render_template("where.html")
+
+
 @app.route("/help")
 def help_page():
     return render_template("help.html")
