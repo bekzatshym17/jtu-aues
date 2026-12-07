@@ -380,6 +380,13 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
             <summary>{{ t('an.manual') }}</summary>
             <p>{{ t('an.blank.p') }}</p>
             <form method="post" action="{{ url_for('analyze') }}" id="blankForm">
+                <div class="blank-weeks">
+                    {% for name, label, d in [('blank_w1', t('an.blank.w1'), 9), ('blank_w2', t('an.blank.w2'), 6)] %}
+                    <label>{{ label }}
+                        <select name="{{ name }}">{% for n in range(3, 16) %}<option {{ "selected" if n == d }}>{{ n }}</option>{% endfor %}</select>
+                    </label>
+                    {% endfor %}
+                </div>
                 <div id="blankRows"></div>
                 <button type="button" class="btn-lite" id="blankAdd">{{ t('an.blank.add') }}</button>
                 <button type="submit" class="btn">{{ t('an.blank.go') }}</button>
