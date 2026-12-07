@@ -37,6 +37,10 @@ assert "Файлды сурет ретінде ашу мүмкін болмад�
 site.read_screenshots = lambda files, lang: {"text": "", "mode": "auto", "warnings": []}
 many = c.post("/analyze?lang=kk", data={"shots": [(io.BytesIO(b"x"), f"{i}.png") for i in range(12)]})
 assert "Тек алғашқы 10 скриншот" in many.get_data(as_text=True)
+blank = c.post("/analyze?lang=kk", data={"blank_name": ["Python", "Физика"], "blank_types": ["L,LAB,SRSP", "L,P,SRSP"]})
+assert blank.status_code == 200 and 'id="payload"' in blank.get_data(as_text=True)
+payload = site.build_payload(site.parse_platonus(site.blank_journal(["Python"], ["L,LAB,SRSP"]), "semester"))
+assert [c["type"] for c in payload[0]["components"]] == ["L", "LAB", "SRSP"] and len(payload[0]["components"][0]["w1"]) == 9
 site._hits.clear()
 for _ in range(site.OCR_PER_MINUTE):
     c.post("/analyze", data={"shots": (io.BytesIO(b"x"), "a.png")}, headers={"X-Forwarded-For": "1.2.3.4"})

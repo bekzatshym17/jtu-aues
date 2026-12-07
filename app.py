@@ -77,6 +77,22 @@ def inject_i18n():
     return {"lang": lang, "t": lambda key, **kw: translate(lang, key, **kw)}
 
 
+BLANK_TYPES = ("L", "P", "LAB", "SRSP")
+
+
+def blank_journal(names, types):
+    """Пустой журнал в формате Platonus: для тех, у кого нет доступа к Platonus."""
+    lines = []
+    for i, (name, kinds) in enumerate(zip(names, types)):
+        kinds = [k for k in BLANK_TYPES if k in str(kinds).split(",")]
+        name = re.sub(r"\s+", " ", str(name)).strip()[:80]
+        if not name:
+            continue
+        for j, k in enumerate(kinds):
+            lines.append("\t".join(([name] if j == 0 else []) + [f"{i + 1}-{k}", "", ""]))
+    return "\n".join(lines)
+
+
 def build_payload(result):
     """Данные для интерактивной таблицы (их читает static/js/journal.js)."""
     def number_or_none(value):
@@ -141,6 +157,9 @@ def analyze():
     ocr_warnings, ocr_error, from_shots = [], "", False
     if request.method == "POST":
         raw_text = request.form.get("raw_text", "")
+        names = request.form.getlist("blank_name")[:15]
+        if names:
+            raw_text, mode = blank_journal(names, request.form.getlist("blank_types")), "semester"
         assumed_raw = request.form.get("assumed_r2", "").strip()
 
         shots = [f for f in request.files.getlist("shots") if f and f.filename]
@@ -178,7 +197,7 @@ def analyze():
 
     payload = build_payload(result) if result else []
     return render_template(
-        "analyze.html", raw_text=raw_text, result=result,
+        "analyze.html", raw_text="" if request.form.getlist("blank_name") else raw_text, result=result,
         assumed_raw=assumed_raw, payload=payload, mode=mode,
         ocr_warnings=ocr_warnings, ocr_error=ocr_error, from_shots=from_shots,
         js_i18n=js_strings(g.lang),
