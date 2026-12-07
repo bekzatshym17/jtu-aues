@@ -376,7 +376,48 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
         })();
         </script>
 
-        {% if result and result.subjects %}
+        <details class="shot-box blank-box">
+            <summary>{{ t('an.manual') }}</summary>
+            <p>{{ t('an.blank.p') }}</p>
+            <form method="post" action="{{ url_for('analyze') }}" id="blankForm">
+                <div id="blankRows"></div>
+                <button type="button" class="btn-lite" id="blankAdd">{{ t('an.blank.add') }}</button>
+                <button type="submit" class="btn">{{ t('an.blank.go') }}</button>
+            </form>
+            <template id="blankRow">
+                <div class="blank-row">
+                    <input name="blank_name" maxlength="80" placeholder="{{ t('an.blank.name') }}" aria-label="{{ t('an.blank.name') }}">
+                    <input type="hidden" name="blank_types" value="L,P,SRSP">
+                    <span class="blank-kinds">
+                        {% for k, label in [('L', t('an.blank.L')), ('P', t('an.blank.P')), ('LAB', t('an.blank.LAB')), ('SRSP', t('an.blank.SRSP'))] %}
+                        <label><input type="checkbox" value="{{ k }}" {{ "checked" if k != 'LAB' }}> {{ label }}</label>
+                        {% endfor %}
+                    </span>
+                </div>
+            </template>
+        </details>
+        <script>
+        (function () {
+            var rows = document.getElementById("blankRows"), tpl = document.getElementById("blankRow");
+            function add() {
+                var row = tpl.content.firstElementChild.cloneNode(true), hidden = row.querySelector('[name="blank_types"]');
+                row.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+                    cb.addEventListener("change", function () {
+                        hidden.value = [].filter.call(row.querySelectorAll('input[type="checkbox"]'), function (x) { return x.checked; })
+                            .map(function (x) { return x.value; }).join(",");
+                    });
+                });
+                rows.appendChild(row);
+                return row;
+            }
+            for (var i = 0; i < 3; i++) add();
+            document.getElementById("blankAdd").addEventListener("click", function () {
+                if (rows.children.length < 15) add().querySelector("input").focus();
+            });
+        })();
+        </script>
+
+        {% if result and result.subjects and raw_text %}
         <script>
         // Запоминаем журнал на этом устройстве: на главной сразу покажем статус
         try {
