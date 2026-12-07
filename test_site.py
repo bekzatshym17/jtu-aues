@@ -39,6 +39,8 @@ many = c.post("/analyze?lang=kk", data={"shots": [(io.BytesIO(b"x"), f"{i}.png")
 assert "Тек алғашқы 10 скриншот" in many.get_data(as_text=True)
 blank = c.post("/analyze?lang=kk", data={"blank_name": ["Python", "Физика"], "blank_types": ["L,LAB,SRSP", "L,P,SRSP"]})
 assert blank.status_code == 200 and 'id="payload"' in blank.get_data(as_text=True)
+weeks = c.post("/analyze?lang=kk", data={"blank_name": ["Python"], "blank_types": ["L"], "blank_w1": "7", "blank_w2": "9"}).get_data(as_text=True)
+assert "не удалось прочитать" not in weeks and '"w1": ["", "", "", "", "", "", ""]' in weeks and '"w2": ["", "", "", "", "", "", "", "", ""]' in weeks
 payload = site.build_payload(site.parse_platonus(site.blank_journal(["Python"], ["L,LAB,SRSP"]), "semester"))
 assert [c["type"] for c in payload[0]["components"]] == ["L", "LAB", "SRSP"] and len(payload[0]["components"][0]["w1"]) == 9
 site._hits.clear()

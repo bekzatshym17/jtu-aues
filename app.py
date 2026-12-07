@@ -159,7 +159,9 @@ def analyze():
         raw_text = request.form.get("raw_text", "")
         names = request.form.getlist("blank_name")[:15]
         if names:
-            raw_text, mode = blank_journal(names, request.form.getlist("blank_types")), "semester"
+            weeks = [request.form.get(k, d) for k, d in (("blank_w1", "9"), ("blank_w2", "6"))]
+            weeks = [min(15, max(3, int(w))) if str(w).isdigit() else 9 for w in weeks]
+            raw_text, mode = blank_journal(names, request.form.getlist("blank_types")), f"{weeks[0]}+{weeks[1]}"
         assumed_raw = request.form.get("assumed_r2", "").strip()
 
         shots = [f for f in request.files.getlist("shots") if f and f.filename]
@@ -192,6 +194,10 @@ def analyze():
                 assumed = None
 
         result = parse_platonus(raw_text, mode) if raw_text.strip() else None
+        if result and names:  # пустой журнал: сверять с Platonus нечего
+            result["warnings"], result["ok"] = [], True
+            for s in result["subjects"]:
+                s["warnings"] = []
         for subject in (result["subjects"] if result else []):
             subject["calc"] = analyze_subject(subject, assumed_r2=assumed)
 
