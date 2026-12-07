@@ -1100,3 +1100,6 @@ a.wh-soft:hover { border-color: var(--red); }
 .blank-row input[name="blank_name"] { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); }
 .blank-kinds { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
 .btn-lite { justify-self: start; font: inherit; background: none; border: 1px dashed var(--line); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; color: var(--wine); }
+.blank-weeks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.blank-weeks label { display: grid; gap: 4px; }
+.blank-weeks select { font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
