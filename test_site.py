@@ -24,6 +24,7 @@ for page in ["/", "/analyze", "/table", "/gpa", "/rules", "/help", "/where", "/f
     assert r.status_code == 200, page
     assert r.headers["X-Frame-Options"] == "DENY" and "frame-ancestors" in r.headers["Content-Security-Policy"]
 assert c.get("/diag").status_code == 404
+assert c.get("/static/img/qr.svg").status_code == 200 and "img/qr.svg" in r.get_data(as_text=True)
 assert "gc.zgo.at" in r.headers["Content-Security-Policy"] and "togatay.goatcounter.com/count" in r.get_data(as_text=True)
 
 # Защита загрузок
