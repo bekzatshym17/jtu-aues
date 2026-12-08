@@ -290,8 +290,52 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
 .shot-box { background: var(--wash); border-left: 5px solid var(--red); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 8px; }
 .shot-box h2 { font-size: 20px; margin-bottom: 6px; }
 .shot-box p { color: var(--muted); margin-bottom: 12px; max-width: 62ch; }
-.shot-btn { cursor: pointer; }
-.shot-busy { font-weight: 600; color: var(--red) !important; margin: 12px 0 0 !important; }
+.shot-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.shot-busy { margin-top: 14px; }
+.shot-busy p { font-weight: 600; color: var(--red); margin: 8px 0 !important; }
+.shot-thumbs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.shot-thumbs img { width: 44px; height: 88px; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.shot-bar { height: 6px; background: #f0dfe2; border-radius: 3px; overflow: hidden; }
+.shot-bar span { display: block; height: 100%; width: 95%; background: var(--red); transform-origin: left; animation: shotbar 20s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes shotbar { from { transform: scaleX(.03); } to { transform: scaleX(1); } }
+
+.guide { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.guide summary { cursor: pointer; font-weight: 700; color: var(--red); }
+.guide-steps { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.guide-steps li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; align-content: start; }
+.guide-steps li > span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.ph { position: relative; width: 96px; height: 172px; margin: 0 auto 8px; border: 3px solid #26262c; border-radius: 14px; background: #f3f3f5;
+      padding: 12px 6px 6px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.ph-title, .ph-card { display: block; }
+.ph-tabs { display: flex; gap: 3px; } .ph-tabs b { flex: 1; height: 7px; border-radius: 4px; background: #fff; border: 1px solid #ddd; } .ph-tabs b.on { background: var(--red); border-color: var(--red); }
+.ph-title { height: 5px; width: 80%; background: #26262c; border-radius: 2px; } .ph-title.s { width: 45%; margin-bottom: 2px; }
+.ph-card { background: #fff; border-radius: 4px; height: 30px; padding: 4px 5px; flex: none;
+           background-image: repeating-linear-gradient(90deg, #c9c9cf 0 4px, transparent 4px 7px); background-size: 100% 3px; background-repeat: no-repeat; background-position: 5px 20px; }
+.ph-card em { font: 700 9px/1 system-ui, sans-serif; color: #26262c; font-style: normal; }
+.ph-card.cut { height: 14px; } .ph-card.top { margin-top: -10px; }
+.ph-list { background: #fff; border-radius: 4px; padding: 3px 4px; display: grid; gap: 2px; }
+.ph-list u { text-decoration: none; font: 600 7px/1.2 system-ui, sans-serif; color: #26262c; }
+.ph-mark, .ph-scroll { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+                       background: var(--good); color: #fff; font-weight: 700; font-size: 14px; border: 2px solid #fff; }
+.ph-scroll { background: var(--red); top: 50%; bottom: auto; animation: phbob 1.4s ease-in-out infinite; }
+@keyframes phbob { 50% { transform: translateY(6px); } }
+.guide-tips { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+.guide-tips li { margin: 3px 0; }
+
+.shot-sum { display: grid; gap: 6px; margin: 8px 0 14px; }
+.shot-sum-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; background: #fff;
+                border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.shot-sum-row span { display: flex; flex-wrap: wrap; gap: 4px; }
+.shot-sum-row em { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--wash); color: var(--red); }
+.shot-sum-row em.fin { background: var(--good-bg); color: var(--good); } .shot-sum-row em.miss { background: var(--bad-bg); color: var(--bad); }
+
+@media (max-width: 640px) {
+    .shot-box { padding: 16px 14px; border-left-width: 4px; }
+    .shot-btn { width: 100%; justify-content: center; padding-top: 14px; padding-bottom: 14px; font-size: 17px; }
+    .guide-steps { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -14px; margin-right: -14px; padding: 0 14px 6px; }
+    .guide-steps li { flex: 0 0 78%; scroll-snap-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-scroll, .shot-bar span { animation: none; } }
 .shot-or { color: var(--muted); margin: 14px 0 10px; font-size: 14px; }
 </style>{% endblock %}
 
@@ -325,11 +369,51 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
             <h2>{{ t('an.shot.h') }}</h2>
             <p>{{ t('an.shot.p') }}</p>
             <label class="btn shot-btn">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                 {{ t('an.shot.btn') }}
                 <input type="file" name="shots" accept="image/*" multiple hidden id="shotInput">
             </label>
-            <p class="shot-busy" id="shotBusy" hidden>{{ t('an.shot.busy') }}</p>
+            <div class="shot-busy" id="shotBusy" hidden>
+                <div class="shot-thumbs" id="shotThumbs"></div>
+                <p data-text="{{ t('an.shot.busy', n='__N__') }}"></p>
+                <div class="shot-bar"><span></span></div>
+            </div>
             {% if ocr_error %}<p class="warn">{{ ocr_error }}</p>{% endif %}
+
+            <details class="guide" {{ "open" if not result }}>
+                <summary>{{ t('an.guide.h') }}</summary>
+                <ol class="guide-steps">
+                    <li>
+                        <div class="ph" aria-hidden="true">
+                            <i class="ph-tabs"><b class="on"></b><b></b></i>
+                            <i class="ph-title"></i><i class="ph-title s"></i>
+                            <i class="ph-card"><em>L</em></i><i class="ph-card"><em>Lab</em></i><i class="ph-card cut"><em>SRSP</em></i>
+                            <span class="ph-mark">✓</span>
+                        </div>
+                        <b>1. {{ t('an.guide.1h') }}</b><span>{{ t('an.guide.1p') }}</span>
+                    </li>
+                    <li>
+                        <div class="ph" aria-hidden="true">
+                            <i class="ph-card top"><em>Lab</em></i><i class="ph-card"><em>SRSP</em></i><i class="ph-card"><em>P</em></i>
+                            <span class="ph-scroll">↓</span>
+                        </div>
+                        <b>2. {{ t('an.guide.2h') }}</b><span>{{ t('an.guide.2p') }}</span>
+                    </li>
+                    <li>
+                        <div class="ph" aria-hidden="true">
+                            <i class="ph-tabs"><b></b><b class="on"></b></i>
+                            <i class="ph-title"></i><i class="ph-title s"></i>
+                            <i class="ph-list"><u>РК 1</u><u>Р 1</u><u>ТК 1</u></i><i class="ph-list"><u>РД</u></i>
+                            <span class="ph-mark">✓</span>
+                        </div>
+                        <b>3. {{ t('an.guide.3h') }}</b><span>{{ t('an.guide.3p') }}</span>
+                    </li>
+                </ol>
+                <ul class="guide-tips">
+                    <li>{{ t('an.guide.t1', n=max_shots) }}</li>
+                    <li>{{ t('an.guide.t2') }}</li>
+                </ul>
+            </details>
         </form>
         <script>
         (function () {
@@ -337,7 +421,18 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
             if (!input) return;
             input.addEventListener("change", function () {
                 if (!input.files.length) return;
-                document.getElementById("shotBusy").hidden = false;
+                var busy = document.getElementById("shotBusy"), box = document.getElementById("shotThumbs"), msg = busy.querySelector("p");
+                msg.textContent = msg.dataset.text.replace("__N__", input.files.length);
+                box.textContent = "";
+                [].slice.call(input.files, 0, 15).forEach(function (f) {
+                    var img = new Image();
+                    img.alt = ""; img.src = URL.createObjectURL(f);
+                    box.appendChild(img);
+                });
+                // ~6 с на скриншот: полоса идёт примерно столько же, сколько сервер читает
+                busy.querySelector(".shot-bar span").style.animationDuration = Math.max(6, input.files.length * 6) + "s";
+                busy.hidden = false;
+                busy.scrollIntoView({block: "center", behavior: "smooth"});
                 input.form.submit();
             });
         })();
@@ -436,6 +531,16 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
         {% endif %}
         {% if from_shots %}
         <div class="ok">{{ t('an.shot.ok') }}</div>
+        {% if shot_sum %}
+        <section class="shot-sum" aria-label="{{ t('an.shot.sum') }}">
+            {% for s in shot_sum %}
+            <div class="shot-sum-row">
+                <b>{{ s.name }}</b>
+                <span>{% for k in s.types %}<em>{{ k }}</em>{% endfor %}<em class="{{ 'fin' if s.final else 'miss' }}">{{ t('an.shot.fin') }} {{ '✓' if s.final else '✗' }}</em></span>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
         {% if ocr_warnings %}
         <div class="warn">
             <b>{{ t('an.shot.warn.h') }}</b>
