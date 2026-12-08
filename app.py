@@ -13,7 +13,7 @@ from platonus_parser import parse_platonus
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # до 20 МБ на загрузку: защита от перегрузки
-MAX_SHOTS = 10
+MAX_SHOTS = 15                            # 3 скриншота на предмет × 5 предметов
 OCR_PER_MINUTE = 10                       # с одного IP
 OCR_SLOTS = threading.Semaphore(2)        # одновременно читаем не больше 2 загрузок
 _hits, _hits_lock = defaultdict(deque), threading.Lock()
@@ -154,7 +154,7 @@ def analyze():
     result = None
     assumed_raw = ""
     mode = request.form.get("mode", "auto")
-    ocr_warnings, ocr_error, from_shots = [], "", False
+    ocr_warnings, ocr_error, from_shots, shot_sum = [], "", False, []
     if request.method == "POST":
         raw_text = request.form.get("raw_text", "")
         names = request.form.getlist("blank_name")[:15]
@@ -177,6 +177,8 @@ def analyze():
                 ocr = read_screenshots([f.stream for f in shots], g.lang)
                 raw_text, mode = ocr["text"], ocr["mode"]
                 ocr_warnings, from_shots = ocr_warnings + ocr["warnings"], True
+                shot_sum = [{"name": s["name"], "types": [c["type"] for c in s["cards"]], "final": "final" in s}
+                            for s in ocr["subjects"]]
             except OcrError as exc:
                 ocr_error = str(exc)
             except Exception:                 # подробности только в лог сервера, не посетителю
@@ -205,7 +207,7 @@ def analyze():
     return render_template(
         "analyze.html", raw_text="" if request.form.getlist("blank_name") else raw_text, result=result,
         assumed_raw=assumed_raw, payload=payload, mode=mode,
-        ocr_warnings=ocr_warnings, ocr_error=ocr_error, from_shots=from_shots,
+        ocr_warnings=ocr_warnings, ocr_error=ocr_error, from_shots=from_shots, shot_sum=shot_sum, max_shots=MAX_SHOTS,
         js_i18n=js_strings(g.lang),
     )
 

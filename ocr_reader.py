@@ -177,9 +177,11 @@ def read_image(file_obj, cache):
     cols = None
     pending_title = None
     warnings = []
+    prev_title = False      # название предмета бывает в две строки
 
     for line in lines:
         text = _text(line)
+        was_title, prev_title = prev_title, False
         norm = text.translate(CYR2LAT)
         m = CODE_RE.search(norm)
 
@@ -237,7 +239,8 @@ def read_image(file_obj, cache):
 
         # Ничего из служебного: возможно, это название предмета
         if _looks_like_title(text):
-            pending_title = re.sub(r"\s+\S{1,2}$", "", text).strip()
+            pending_title = _join_title(pending_title if was_title else None, text)
+            prev_title = True
 
     return events, warnings
 
@@ -296,9 +299,10 @@ def _final_value(words):
 
 def parse_final_screen(lines, width):
     """Список блоков {name, rk1, r1, ...}: на одном экране может быть один или несколько предметов."""
-    blocks, block, pending = [], None, None
+    blocks, block, pending, prev_title = [], None, None, False
     for line in lines:
         text = _text(line)
+        was_title, prev_title = prev_title, False
         left = [w for w in line["words"] if w["cx"] < width * 0.5]
         right = [w for w in line["words"] if w["cx"] >= width * 0.5]
         key = _final_label(" ".join(w["text"] for w in left)) if left else None
@@ -313,8 +317,14 @@ def parse_final_screen(lines, width):
                 block[key] = _final_value(right)
             continue
         if _looks_like_title(text):
-            pending = re.sub(r"\s+\S{1,2}$", "", text).strip()
+            pending, prev_title = _join_title(pending if was_title else None, text), True
     return blocks
+
+
+def _join_title(head, line):
+    """Склеивает название из нескольких строк; хвост из 1–2 символов (иконка графика) отбрасываем."""
+    line = re.sub(r"\s+\S{1,2}$", "", line).strip()
+    return f"{head} {line}" if head else line
 
 
 def _looks_like_title(text):
@@ -456,6 +466,22 @@ def _attach_finals(subjects, finals, warnings):
         warnings.append(_t("ocr.no_finals"))
 
 
+def _merge_scrolled(subjects):
+    """Скриншот «прокрутили вниз» выбран раньше первого: его карточки без названия
+    приклеиваем к предмету с названием, где таких типов занятий ещё нет."""
+    # shortcut: при нескольких подходящих предметах угадываем только по коду; иначе оставляем как есть
+    for sub in [s for s in subjects if not s["titled"]]:
+        types = {c["type"] for c in sub["cards"]}
+        fits = [t for t in subjects if t["titled"] and not types & {c["type"] for c in t["cards"]}]
+        fits = [t for t in fits if t["prefix"] == sub["prefix"]] or fits
+        if len(fits) == 1:
+            target = fits[0]
+            for c in sub["cards"]:
+                c["prefix"], c["stream"] = target["prefix"], f"{target['prefix']} {c['stream'].split(' ', 1)[-1]}"
+            target["cards"] += sub["cards"]
+            subjects.remove(sub)
+
+
 def read_screenshots(files, lang="ru"):
     _LANG.set(lang)
     """files: список файловых объектов. Возвращает dict(text, mode, warnings, subjects)."""
@@ -481,20 +507,20 @@ def read_screenshots(files, lang="ru"):
             if card["w1"] is None:
                 continue
 
-            new_subject = False
-            if title:
-                new_subject = True
-            elif current is None:
-                new_subject = True
-            elif current["prefix"] != card["prefix"]:
-                new_subject = True
-            elif any(c["type"] == card["type"] for c in current["cards"]):
-                new_subject = True
-
-            if card["stream"] in seen:          # тот же блок попал на два скриншота
+            # тот же блок попал на два скриншота; код предмета (FHIP) OCR иногда читает иначе,
+            # поэтому сверяем по номеру потока и типу
+            key = card["stream"].split(" ", 1)[-1]
+            if key in seen:
                 title = None
                 continue
-            seen[card["stream"]] = True
+            seen[key] = True
+
+            # Без названия сверху это продолжение того же предмета (прокрутили вниз),
+            # пока тип занятия не повторился
+            new_subject = bool(title) or current is None or any(c["type"] == card["type"] for c in current["cards"])
+            if not new_subject and current["prefix"] != card["prefix"]:
+                card["prefix"] = current["prefix"]
+                card["stream"] = f"{current['prefix']} {key}"
 
             if new_subject:
                 current = {"name": title or card["prefix"], "prefix": card["prefix"], "cards": [], "titled": bool(title)}
@@ -504,6 +530,7 @@ def read_screenshots(files, lang="ru"):
             card["tk1_fixed"], card["tk2_fixed"] = fixed["tk1"], fixed["tk2"]
             current["cards"].append(card)
 
+    _merge_scrolled(subjects)
     _attach_finals(subjects, finals, warnings)
     for sub in subjects:
         if not sub["titled"] and sub["name"] == sub["prefix"]:

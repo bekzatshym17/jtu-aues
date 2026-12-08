@@ -35,9 +35,9 @@ Image.new("L", (8000, 8000)).save(buf, "PNG")            # 64 млн пиксе�
 buf.seek(0)
 assert "Файлды сурет ретінде ашу мүмкін болмады" in c.post("/analyze?lang=kk", data={"shots": (buf, "b.png")}).get_data(as_text=True)
 
-site.read_screenshots = lambda files, lang: {"text": "", "mode": "auto", "warnings": []}
-many = c.post("/analyze?lang=kk", data={"shots": [(io.BytesIO(b"x"), f"{i}.png") for i in range(12)]})
-assert "Тек алғашқы 10 скриншот" in many.get_data(as_text=True)
+site.read_screenshots = lambda files, lang: {"text": "", "mode": "auto", "warnings": [], "subjects": []}
+many = c.post("/analyze?lang=kk", data={"shots": [(io.BytesIO(b"x"), f"{i}.png") for i in range(17)]})
+assert "Тек алғашқы 15 скриншот" in many.get_data(as_text=True)
 blank = c.post("/analyze?lang=kk", data={"blank_name": ["Python", "Физика"], "blank_types": ["L,LAB,SRSP", "L,P,SRSP"]})
 assert blank.status_code == 200 and 'id="payload"' in blank.get_data(as_text=True)
 weeks = c.post("/analyze?lang=kk", data={"blank_name": ["Python"], "blank_types": ["L"], "blank_w1": "7", "blank_w2": "9"}).get_data(as_text=True)
