@@ -1103,3 +1103,8 @@ a.wh-soft:hover { border-color: var(--red); }
 .blank-weeks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .blank-weeks label { display: grid; gap: 4px; }
 .blank-weeks select { font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+
+/* QR в подвале: поделиться сайтом */
+.footer-qr { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.footer-qr img { width: 96px; height: 96px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+.footer-qr figcaption { font-size: 12px; color: var(--muted); }
