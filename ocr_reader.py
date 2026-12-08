@@ -323,7 +323,8 @@ def parse_final_screen(lines, width):
 
 def _join_title(head, line):
     """Склеивает название из нескольких строк; хвост из 1–2 символов (иконка графика) отбрасываем."""
-    line = re.sub(r"\s+\S{1,2}$", "", line).strip()
+    # иконка графика справа читается как «Ш», «[ult» и т. п.: короткий или «грязный» хвост убираем
+    line = re.sub(r"(\s+(\S{1,2}|\S*[^\w\s.,()-]\S*))+$", "", line).strip()
     return f"{head} {line}" if head else line
 
 
