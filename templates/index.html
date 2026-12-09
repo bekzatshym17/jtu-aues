@@ -7,6 +7,17 @@
 
     <section id="status" class="status" hidden></section>
 
+    {% if cal %}
+    <section class="cd" aria-label="{{ t('cal.h') }}">
+        {% for key, start, end, live, days in cal %}
+        <a class="cd-item{{ ' cd-live' if live }}" href="{{ url_for('where') }}#calendar">
+            <b>{{ days }}</b><small>{{ t('cal.days') }}</small>
+            <span>{{ t(key) }}<em>{{ t('cal.left.end') if live else t('cal.left.start') }} · {{ start.strftime('%d.%m') }}–{{ end.strftime('%d.%m') }}</em></span>
+        </a>
+        {% endfor %}
+    </section>
+    {% endif %}
+
     <section class="lead">
         <h1>{{ t('home.lead.h') }}</h1>
         <p>{{ t('home.lead.p') }}</p>

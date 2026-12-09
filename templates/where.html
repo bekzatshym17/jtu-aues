@@ -44,6 +44,19 @@
         <h2 class="wh-h2">{{ t('wh.leave') }}</h2>
         <p class="wh-text">{{ t('wh.leave.p') }}</p>
 
+        <h2 class="wh-h2" id="calendar">{{ t('cal.h') }}</h2>
+        {% for sem, events in calendar %}
+        <h3 class="cal-sem">{{ t(sem) }}</h3>
+        <ul class="wh-list">
+            {% for key, a, b in events %}
+            <li class="wh-row{{ ' cal-now' if a <= today <= b }}">
+                <div><b>{{ t(key) }}</b></div>
+                <span class="wh-room wh-soft">{{ a.strftime('%d.%m.%Y') }}{{ ' – ' ~ b.strftime('%d.%m.%Y') if b != a }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endfor %}
+
         <h2 class="wh-h2">{{ t('wh.dorm') }}</h2>
         <ul class="wh-list">
             {% for n, addr in [(1, 'Политехническая, 1'), (2, 'Зейін Шашкин, 14а'), (3, 'Зейін Шашкин, 14')] %}
