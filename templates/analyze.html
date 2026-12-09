@@ -439,7 +439,7 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
         </script>
         <p class="shot-or">{{ t('an.or') }}</p>
 
-        <form method="post" action="{{ url_for('analyze') }}">
+        <form method="post" action="{{ url_for('analyze') }}" id="paste">
             <textarea name="raw_text" rows="10" placeholder="{{ t('an.placeholder') }}">{{ raw_text }}</textarea>
 
             <label class="field">
