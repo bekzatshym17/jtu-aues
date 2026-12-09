@@ -75,6 +75,39 @@ def tk_total(subject, which):
     return total, note
 
 
+NP_CELLS = {"н.п.", "н.п", "нп"}
+
+
+def _cell_num(v):
+    """Оценка из клетки: число, 0 для «н», None для пустой, "np" для н.п."""
+    t = str(v if v is not None else "").strip().lower().replace(",", ".")
+    if t in NP_CELLS:
+        return "np"
+    if t == "":
+        return None
+    try:
+        return float(t)
+    except ValueError:
+        return 0.0          # «н», «н.я» и прочее = 0, как в Platonus
+
+
+def tk2_forecast(subject):
+    """ТК2 общ. по прогнозу: клетки второй половины как есть, пустые = текущий средний
+    по этому виду занятий (ДОПУЩЕНИЕ: студент учится дальше так же). None, если клеток нет."""
+    comps = subject["components"]
+    weights, _ = weights_for({c["type"] for c in comps})
+    if not weights or not all(isinstance(c.get("w2"), list) for c in comps):
+        return None
+    total = 0.0
+    for c in comps:
+        cells = [_cell_num(v) for v in c["w2"]]
+        known = [x for x in (_cell_num(v) for v in (c.get("w1") or []) + c["w2"]) if isinstance(x, float)]
+        fill = sum(known) / len(known) if known else 0.0
+        slots = [fill if x is None else x for x in cells if x != "np"]
+        total += weights.get(c["type"], 0) * (sum(slots) / len(slots) if slots else 0.0)
+    return total
+
+
 def rating(tk, rk):
     """Р = 0,7 · ТК общ. + 0,3 · РК. Если РК не выставлен, берём 0, как делает Platonus."""
     return 0.7 * tk + 0.3 * (rk or 0)
@@ -149,7 +182,15 @@ def analyze_subject(subject, assumed_r2=None):
     if isinstance(subject["r2"], (int, float)) and subject["r2"] > 0:
         r2 = subject["r2"]
     elif base_r1 is not None:
-        r2 = assumed_r2 if assumed_r2 is not None else base_r1
+        # РК2 нет: РК2 = РК1, ТК2 по оценкам второй половины (пустые = текущий средний)
+        tk2f = tk2_forecast(subject)
+        rk1 = subject["rk1"] if isinstance(subject["rk1"], (int, float)) else None
+        if assumed_r2 is not None:
+            r2 = assumed_r2
+        elif tk2f is not None and rk1 is not None:
+            r2 = rating(tk2f, rk1)
+        else:
+            r2 = base_r1
         r2_is_assumed = True
     out["r2_used"] = r2
     out["r2_assumed"] = r2_is_assumed
