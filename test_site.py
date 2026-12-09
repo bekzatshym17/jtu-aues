@@ -52,4 +52,9 @@ assert "Бір минутта тым көп жүктеу" in slow.get_data(as_te
 assert site.OCR_SLOTS.acquire(blocking=False) and site.OCR_SLOTS.acquire(blocking=False)  # слоты вернулись
 site.OCR_SLOTS.release(); site.OCR_SLOTS.release()
 
+from datetime import date
+assert [(k, live, n) for k, _, _, live, n in site.countdown(date(2026, 12, 10))] == [("cal.rk2", True, 3), ("cal.exams", False, 4)]
+assert site.countdown(date(2027, 8, 15)) == []   # календарь кончился: блок не показываем
+assert 'id="calendar"' in c.get("/where").get_data(as_text=True)
+
 print("OK")

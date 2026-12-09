@@ -2,6 +2,7 @@ import re
 import threading
 import time
 from collections import defaultdict, deque
+from datetime import date, datetime, timedelta, timezone
 
 from flask import Flask, g, jsonify, render_template, request
 
@@ -143,9 +144,37 @@ def api_status():
     return jsonify({"cards": cards, "mode": result["mode"]})
 
 
+# Академический календарь бакалавриата 2026–2027 (из Platonus). Обновлять каждый учебный год.
+D = date
+CALENDAR = [
+    ("cal.s1", [("cal.reg", D(2026, 8, 25), D(2026, 9, 20)), ("cal.sem", D(2026, 9, 1), D(2026, 12, 13)),
+                ("cal.rk1", D(2026, 10, 24), D(2026, 11, 1)), ("cal.rk2", D(2026, 12, 7), D(2026, 12, 13)),
+                ("cal.exams", D(2026, 12, 14), D(2026, 12, 31)), ("cal.hol", D(2027, 1, 1), D(2027, 1, 23))]),
+    ("cal.s2", [("cal.sem", D(2027, 1, 25), D(2027, 5, 15)), ("cal.rk1", D(2027, 3, 15), D(2027, 3, 20)),
+                ("cal.reg", D(2027, 3, 29), D(2027, 4, 10)), ("cal.rk2", D(2027, 5, 10), D(2027, 5, 15)),
+                ("cal.exams", D(2027, 5, 17), D(2027, 6, 12)), ("cal.prac", D(2027, 6, 7), D(2027, 7, 10))]),
+    ("cal.s3", [("cal.reg", D(2027, 6, 7), D(2027, 6, 15)), ("cal.sem", D(2027, 6, 21), D(2027, 7, 24)),
+                ("cal.rk1", D(2027, 7, 5), D(2027, 7, 10)), ("cal.rk2", D(2027, 7, 19), D(2027, 7, 24)),
+                ("cal.exams", D(2027, 7, 26), D(2027, 7, 31))]),
+]
+COUNTDOWN = ("cal.rk1", "cal.rk2", "cal.exams", "cal.hol", "cal.sem", "cal.reg")
+
+
+def today_almaty():
+    return datetime.now(timezone(timedelta(hours=5))).date()   # Казахстан UTC+5, на сервере UTC
+
+
+def countdown(today):
+    """Что идёт сейчас и что будет дальше: список (ключ, начало, конец, идёт ли, дней)."""
+    events = sorted((e for _, evs in CALENDAR for e in evs if e[0] in COUNTDOWN), key=lambda e: e[1])
+    now = [(k, a, b, True, (b - today).days) for k, a, b in events if a <= today <= b and k != "cal.sem"]
+    nxt = [(k, a, b, False, (a - today).days) for k, a, b in events if a > today]
+    return (now + nxt)[:2]
+
+
 @app.route("/")
 def index():
-    return render_template("index.html", js_i18n=js_strings(g.lang))
+    return render_template("index.html", js_i18n=js_strings(g.lang), cal=countdown(today_almaty()))
 
 
 @app.route("/analyze", methods=["GET", "POST"])
@@ -230,7 +259,7 @@ def rules():
 
 @app.route("/where")
 def where():
-    return render_template("where.html")
+    return render_template("where.html", calendar=CALENDAR, today=today_almaty())
 
 
 @app.route("/fx")
