@@ -1121,3 +1121,16 @@ a.wh-soft:hover { border-color: var(--red); }
 .cta-btn small { font-weight: 500; font-size: 13px; opacity: .85; margin-top: -4px; }
 .calc { padding-top: 26px; }
 .calc-p { color: var(--muted); font-size: 14px; margin: -6px auto 14px; max-width: 44ch; }
+
+/* --- Обратный отсчёт до РК / сессии --- */
+.cd { max-width: 520px; margin: 0 auto; padding: 16px 20px 0; display: grid; gap: 8px; }
+.cd-item { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 10px; background: var(--paper); border: 1px solid var(--line);
+           border-radius: var(--radius); padding: 10px 14px; color: var(--ink); text-decoration: none; }
+.cd-item > b { font-size: 28px; line-height: 1; font-weight: 800; color: var(--wine); }
+.cd-item > small { color: var(--muted); font-weight: 600; margin-left: -6px; }
+.cd-item > span { font-weight: 700; display: grid; }
+.cd-item em { font-style: normal; font-weight: 500; font-size: 13px; color: var(--muted); }
+.cd-live { border-color: var(--red); background: var(--wash); }
+.cd-live > b { color: var(--red); }
+.cal-sem { font-size: 15px; margin: 16px 0 6px; color: var(--muted); }
+.wh-row.cal-now { border-color: var(--red); background: var(--wash); }
