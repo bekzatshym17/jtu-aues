@@ -285,6 +285,8 @@ table.journal td.edit.is-np {
 table.journal td.edit.is-np input { color: #8d8a8c; box-shadow: none; font-size: 11px; }
 table.journal td.edit.is-abs { background: var(--bad-bg); }
 table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
+table.journal td.edit.is-changed { background: #fff3d6; box-shadow: inset 0 0 0 2px #e0a526; }
+table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
 
 .journal-block { scroll-margin-top: 58px; }
 .shot-box { background: var(--wash); border-left: 5px solid var(--red); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 8px; }
@@ -716,7 +718,7 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
   window.addEventListener("scroll", followPop, true);
   window.addEventListener("resize", followPop);
 
-  function inputCell(value, onChange) {
+  function inputCell(value, onChange, orig) {
     var td = el("td", "edit");
     var input = el("input");
     input.type = "text";
@@ -727,6 +729,10 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
       td.classList.toggle("is-np", kd === "np");
       td.classList.toggle("is-abs", kd === "abs");
       input.classList.toggle("bad", input.value.trim() !== "" && kd === "bad");
+      // клетку из Platonus поменяли: показываем, что было
+      var changed = orig !== undefined && input.value.trim() !== String(orig).trim();
+      td.classList.toggle("is-changed", changed);
+      td.title = changed ? tr("was", { v: String(orig).trim() || "—" }) : "";
     }
     input.addEventListener("input", function () {
       paint();
@@ -745,12 +751,11 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
   function weekCell(orig, current, onChange) {
     var k = kindOf(orig);
     if (k === "np") return el("td", "gray", tr("np"));
-    if (k === "abs") return el("td", "abs", "н");
-    if (k === "empty") return inputCell(current, onChange);
-    return el("td", "", String(orig));
+    // любую оценку можно поменять: «а если вместо н / 0 будет 80?»
+    return inputCell(current, onChange, k === "empty" ? undefined : orig);
   }
 
-  function build(sub) {
+  function build(sub, si) {
     var st = {
       comps: sub.components.map(function (c) {
         return { type: c.type, w1: c.w1.slice(), w2: c.w2.slice() };
@@ -963,6 +968,25 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
         refs.letter.textContent = "—";
       }
 
+      // Таблица «Сколько баллов нужно на экзамене». Пока РК2 нет — прогноз: РК2 = РК1,
+      // ТК2 из клеток второй половины (с вашими правками), пустые клетки = текущий средний по виду занятий
+      // таблица ниже скрипта: ищем её при каждом пересчёте
+      var needRow = document.querySelector('tr[data-need="' + si + '"]');
+      if (needRow) {
+        var t2F = 0;
+        info.forEach(function (x) { if (x.n > 0) t2F += x.w * (x.S + x.k * x.fill) / x.n; });
+        var r2F = rk2 !== null ? r2 : (rk1 !== null ? 0.7 * t2F + 0.3 * rk1 : null);
+        var rdF = r1 === null || r2F === null ? null : (r1 + r2F) / 2;
+        var mark = rk2 === null ? "≈ " : "", c = needRow.cells;
+        c[1].textContent = r1 === null ? "—" : r1.toFixed(1);
+        c[2].textContent = r2F === null ? "—" : mark + r2F.toFixed(1);
+        c[3].innerHTML = rdF === null ? "—" : "<b>" + mark + rdF.toFixed(1) + "</b>";
+        THRESHOLDS.forEach(function (t, j) {
+          var need = rdF === null ? 999 : Math.ceil(Math.round(((t - 0.6 * rdF) / 0.4) * 1e6) / 1e6);
+          c[4 + j].textContent = need > 100 ? "—" : Math.max(50, need);
+        });
+      }
+
       // Сколько нужно на экзамене
       if (rk2 !== null) {
         var parts = THRESHOLDS.map(function (t) {
@@ -1003,10 +1027,12 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
   root.appendChild(control);
 
   subjects.forEach(function (sub, i) {
-    var node = build(sub);
+    var node = build(sub, i);
     node.id = "subj-" + i;
     root.appendChild(node);
   });
+
+  document.addEventListener("DOMContentLoaded", function () { updaters.forEach(function (fn) { fn(); }); });
 
   // Пришли с главной (нажали на карточку предмета): прокручиваем к нему
   var target = location.hash && document.getElementById(location.hash.slice(1));
@@ -1051,14 +1077,16 @@ table.journal td.edit.is-abs input { color: var(--bad); box-shadow: none; }
                 <div class="table-wrap">
                     <table class="grades matrix">
                         <tr>
-                            <th>{{ t('an.th.subject') }}</th><th>{{ t('an.th.rd') }}</th>
+                            <th>{{ t('an.th.subject') }}</th><th>Р1</th><th>Р2</th><th>{{ t('an.th.rd') }}</th>
                             <th>{{ t('an.th.stip') }}</th><th>75+</th><th>80+</th><th>85+</th><th>90+</th><th>95+</th>
                         </tr>
                         {% for s in result.subjects %}
                         {% if s.calc.matrix %}
-                        <tr>
+                        <tr data-need="{{ loop.index0 }}">
                             <td>{{ s.name }}</td>
-                            <td><b>{{ s.calc.rd_rounded }}</b></td>
+                            <td>{{ s.calc.r1_used | round(1) if s.calc.r1_used is not none else "—" }}</td>
+                            <td>{{ ("≈ " if s.calc.r2_assumed) ~ (s.calc.r2_used | round(1)) if s.calc.r2_used is not none else "—" }}</td>
+                            <td><b>{{ "≈ " if s.calc.r2_assumed }}{{ s.calc.rd_rounded }}</b></td>
                             {% for cell in s.calc.matrix %}
                             <td>{{ cell.need if cell.need is not none else "—" }}</td>
                             {% endfor %}
