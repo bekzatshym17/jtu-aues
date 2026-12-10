@@ -165,7 +165,7 @@ LAYOUTS = {
     "trimester": make_layout(5, 5, "Триместр (10 недель)"),
 }
 
-LAYOUT_RE = re.compile(r"^(\d+)\+(\d+)$")
+LAYOUT_RE = re.compile(r"^(\d{1,2})\+(\d{1,2})$")   # не больше 99 недель: защита от огромных таблиц
 LATIN_TO_CYR = {ord("T"): "Т", ord("K"): "К", ord("P"): "Р"}
 
 

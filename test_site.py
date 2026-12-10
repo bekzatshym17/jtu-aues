@@ -57,4 +57,20 @@ assert [(k, live, n) for k, _, _, live, n in site.countdown(date(2026, 12, 10))]
 assert site.countdown(date(2027, 8, 15)) == []   # календарь кончился: блок не показываем
 assert 'id="calendar"' in c.get("/where").get_data(as_text=True)
 
+# Безопасность: лимит текстовых запросов, обрезка огромной вставки, подделка X-Forwarded-For не помогает
+site._hits.clear()
+codes = [c.post("/api/status", json={"raw": "x"}, headers={"X-Forwarded-For": f"9.9.9.{i}", "CF-Connecting-IP": "5.5.5.5"}).status_code
+         for i in range(site.TEXT_PER_MINUTE + 1)]
+assert codes[-1] == 429 and codes[-2] == 200, codes
+site._hits.clear()
+import platonus_parser
+assert platonus_parser.LAYOUT_RE.match("5000000+1") is None and platonus_parser.LAYOUT_RE.match("9+6")
+seen = []
+real_parse = site.parse_platonus
+site.parse_platonus = lambda raw, mode: seen.append(len(raw)) or real_parse(raw, mode)
+c.post("/analyze", data={"raw_text": "a" * 2_000_000})
+site.parse_platonus = real_parse
+assert seen == [site.MAX_TEXT], seen
+site._hits.clear()
+
 print("OK")

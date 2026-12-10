@@ -16,20 +16,28 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # до 20 МБ на загрузку: защита от перегрузки
 MAX_SHOTS = 15                            # 3 скриншота на предмет × 5 предметов
 OCR_PER_MINUTE = 10                       # с одного IP
+TEXT_PER_MINUTE = 30                      # вставки текста и /api/status с одного IP
+MAX_TEXT = 50_000                         # настоящий журнал ~10 КБ; 1 МБ текста парсится ~10 с и вешает сервер
 OCR_SLOTS = threading.Semaphore(2)        # одновременно читаем не больше 2 загрузок
 _hits, _hits_lock = defaultdict(deque), threading.Lock()
 
 
-def too_many_uploads():
-    """True, если с этого IP за минуту уже было OCR_PER_MINUTE загрузок."""
-    # shortcut: IP из X-Forwarded-For можно подделать; при атаке — Cloudflare перед сайтом
-    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "?").split(",")[0].strip()
+def client_ip():
+    """IP посетителя. На Render перед сайтом Cloudflare: его заголовки клиент подделать не может,
+    а X-Forwarded-For может (Render дописывает, а не заменяет его)."""
+    h = request.headers
+    ip = h.get("True-Client-IP") or h.get("CF-Connecting-IP") or h.get("X-Forwarded-For") or request.remote_addr or "?"
+    return ip.split(",")[0].strip()
+
+
+def too_many_uploads(kind="ocr", limit=OCR_PER_MINUTE):
+    """True, если с этого IP за минуту уже было limit запросов этого вида."""
     now = time.monotonic()
     with _hits_lock:
-        q = _hits[ip]
+        q = _hits[(kind, client_ip())]
         while q and now - q[0] > 60:
             q.popleft()
-        if len(q) >= OCR_PER_MINUTE:
+        if len(q) >= limit:
             return True
         q.append(now)
         if len(_hits) > 5000:             # не копим память бесконечно
@@ -121,8 +129,10 @@ def build_payload(result):
 @app.route("/api/status", methods=["POST"])
 def api_status():
     """Короткая сводка по каждому предмету для главной страницы. Ничего не сохраняем."""
+    if too_many_uploads("text", TEXT_PER_MINUTE):
+        return jsonify({"cards": [], "mode": "auto"}), 429
     data = request.get_json(silent=True) or {}
-    raw = str(data.get("raw", ""))[:200000]
+    raw = str(data.get("raw", ""))[:MAX_TEXT]
     mode = data.get("mode", "auto")
     if mode not in ("auto", "semester", "trimester", "custom") and not re.match(r"^\d+\+\d+$", str(mode)):
         mode = "auto"
@@ -185,7 +195,9 @@ def analyze():
     mode = request.form.get("mode", "auto")
     ocr_warnings, ocr_error, from_shots, shot_sum = [], "", False, []
     if request.method == "POST":
-        raw_text = request.form.get("raw_text", "")
+        raw_text = request.form.get("raw_text", "")[:MAX_TEXT]
+        if raw_text.strip() and too_many_uploads("text", TEXT_PER_MINUTE):
+            ocr_error, raw_text = translate(g.lang, "an.err.slow"), ""
         names = request.form.getlist("blank_name")[:15]
         if names:
             weeks = [request.form.get(k, d) for k, d in (("blank_w1", "9"), ("blank_w2", "6"))]
