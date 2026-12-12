@@ -75,6 +75,10 @@
     <div class="shell">
         {% block content %}{% endblock %}
 
+        <aside class="help-wa">
+            <p><b>{{ t('wa.h') }}</b><span>{{ t('wa.p') }}</span></p>
+            <a class="help-wa-btn" href="https://wa.me/77002863537?text={{ t('wa.msg')|urlencode }}" target="_blank" rel="noopener">WhatsApp · 8 700 286 35 37</a>
+        </aside>
         <footer class="footer"><img class="footer-logo" src="{{ url_for('static', filename='img/aues_logo_red.png') }}" alt="Energo University"><span>{{ t('footer') }}</span><figure class="footer-qr"><img src="{{ url_for('static', filename='img/qr.svg') }}" alt="QR: jtu-aues.onrender.com" width="96" height="96"><figcaption>{{ t('footer.qr') }}</figcaption></figure><span class="footer-author">{{ t('footer.author') }} <b>Togatay Bekzat</b> · СИБк-25-12</span></footer>
     </div>
 <script data-goatcounter="https://togatay.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
