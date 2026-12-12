@@ -1134,3 +1134,11 @@ a.wh-soft:hover { border-color: var(--red); }
 .cd-live > b { color: var(--red); }
 .cal-sem { font-size: 15px; margin: 16px 0 6px; color: var(--muted); }
 .wh-row.cal-now { border-color: var(--red); background: var(--wash); }
+
+/* --- Связь через WhatsApp (на всех страницах) --- */
+.help-wa { max-width: 520px; margin: 24px auto 0; padding: 14px 16px; display: grid; gap: 10px; background: var(--paper);
+           border: 1px solid var(--line); border-radius: var(--radius); text-align: center; }
+.help-wa p { margin: 0; display: grid; gap: 2px; }
+.help-wa span { color: var(--muted); font-size: 14px; }
+.help-wa-btn { display: block; padding: 12px; border-radius: 10px; background: #1fa855; color: #fff; font-weight: 700; text-decoration: none; }
+.help-wa-btn:hover, .help-wa-btn:focus-visible { background: #178a45; }
