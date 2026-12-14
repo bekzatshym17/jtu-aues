@@ -1184,3 +1184,12 @@ a.wh-soft:hover { border-color: var(--red); }
 .hero-cd b { color: var(--wine); font-size: 16px; white-space: nowrap; }
 @media (min-width: 701px) { .hero-b { border-radius: 28px; margin-top: 20px; } }
 @media (max-width: 400px) { .hero-cd { margin-left: 16px; margin-right: 16px; } }
+
+/* РД в круге — это поле ввода: выглядит как число, при нажатии можно печатать */
+input.dial-num { width: 4ch; padding: 0; border: 0; border-bottom: 2px dashed transparent; background: transparent;
+                 color: inherit; font-family: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+input.dial-num::-webkit-outer-spin-button, input.dial-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input.dial-num:hover, input.dial-num:focus { border-bottom-color: var(--red); outline: none; }
+.dial-center { pointer-events: none; }
+.dial-center input { pointer-events: auto; }
+input.dial-num { border-bottom-color: var(--line); }
