@@ -581,7 +581,7 @@
 @media (max-width: 860px) {
     .stories-page { grid-template-columns: 1fr; padding-top: 0; }
     .st-wrap { position: static; margin: 0 calc(-1 * clamp(16px, 4vw, 24px)); }
-    .st { height: calc(100vh - 46px); height: calc(100svh - 46px); border-radius: 0; box-shadow: none; }
+    .st { height: calc(100vh - 54px); height: calc(100svh - 54px); border-radius: 0; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { .st, .st-slide { transition: none; } }
 
@@ -1015,7 +1015,7 @@ a.mc:hover {
 a.mc:active { transform: scale(0.98); }
 
 @media (max-width: 700px) {
-    .home-bg { left: 0; top: 46px; }
+    .home-bg { left: 0; top: 54px; }
 }
 
 /* Емтихан кестесі: түсті ұяшықтар, РД іздеу */
@@ -1042,7 +1042,7 @@ a.mc:active { transform: scale(0.98); }
 .ex-note { font-size: 13px; color: var(--muted, #6b6b72); }
 @media (max-width: 700px) {
     .ex-table { border-spacing: 3px; font-size: 14px; }
-    .ex-table th { top: 46px; }
+    .ex-table th { top: 54px; }
     .ex-table th small { display: none; }
 }
 
@@ -1142,3 +1142,23 @@ a.wh-soft:hover { border-color: var(--red); }
 .help-wa span { color: var(--muted); font-size: 14px; }
 .help-wa-btn { display: block; padding: 12px; border-radius: 10px; background: #1fa855; color: #fff; font-weight: 700; text-decoration: none; }
 .help-wa-btn:hover, .help-wa-btn:focus-visible { background: #178a45; }
+
+/* --- Главная: один экран — что это и одна кнопка --- */
+.lead-kick { font-size: 13px; font-weight: 700; color: var(--red); letter-spacing: .02em; margin: 0 0 6px !important; }
+.cta { grid-template-columns: 1fr; }
+.cta .cta-main { min-height: 64px; flex-direction: row; gap: 10px; font-size: 18px; }
+.cta-alt { text-align: center; color: var(--muted); font-size: 14px; }
+.cd-line { justify-self: center; margin-top: 4px; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line);
+           color: var(--ink); text-decoration: none; font-size: 13px; }
+.cd-line b { color: var(--wine); }
+.cd-line.cd-live { border-color: var(--red); }
+.rail-short { display: none; }
+@media (max-width: 700px) {
+    /* телефон: подписи под иконками, логотип не нужен — его роль у «Главной» */
+    .rail { height: 54px; }
+    .shell { padding-top: 54px; }
+    .rail-logo { display: none; }
+    .rail-item { height: 54px; flex-direction: column; gap: 2px; }
+    .rail-short { display: block; font-size: 10px; line-height: 1; font-weight: 600; }
+}
+.rail-item, .rail-item:hover { text-decoration: none; }
