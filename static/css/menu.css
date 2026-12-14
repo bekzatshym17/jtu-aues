@@ -1193,3 +1193,17 @@ input.dial-num:hover, input.dial-num:focus { border-bottom-color: var(--red); ou
 .dial-center { pointer-events: none; }
 .dial-center input { pointer-events: auto; }
 input.dial-num { border-bottom-color: var(--line); }
+
+/* Плашка «установить на телефон» на главной */
+.app-add { display: flex; align-items: center; gap: 12px; max-width: 528px; margin: 12px auto 0; padding: 10px 14px;
+           border-radius: 14px; border: 1px dashed var(--line); background: #fff; font-size: 14px; }
+.app-add[hidden] { display: none; }
+.app-add img { border-radius: 10px; flex: none; }
+.app-add div { flex: 1; display: grid; gap: 2px; }
+.app-add span { color: var(--muted, #666); font-size: 13px; }
+.app-add button { flex: none; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--wine); color: #fff; font-weight: 700; font: inherit; font-weight: 700; }
+@media (max-width: 400px) { .app-add { margin-left: 16px; margin-right: 16px; } }
+/* Кнопка «Поделиться результатом» в журнале */
+.share-btn { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 4px; padding: 12px 18px; border: 0; border-radius: 12px;
+             background: var(--wine); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.share-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
