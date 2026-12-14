@@ -1048,15 +1048,17 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
           card.querySelector(".s-rd").textContent = rdF === null ? "—" : mark + rdF.toFixed(1);
           var fc = card.querySelector(".sum-fc");
           if (fc) fc.style.display = rk2 === null ? "" : "none";
-          var n70 = rdF === null ? 999 : Math.ceil(Math.round(((70 - 0.6 * rdF) / 0.4) * 1e6) / 1e6);
+          // цель берём из кнопок 50…95 над журналом
+          var n70 = rdF === null ? 999 : Math.ceil(Math.round(((targetRd - 0.6 * rdF) / 0.4) * 1e6) / 1e6);
+          var forGoal = targetRd === 70 ? tr("sum.for70") : tr("sum.forX", {v: targetRd});
           var line = card.querySelector(".sum-need");
           line.textContent = "";
           if (ik !== null && refs.io && refs.io.textContent !== "—") {
             line.append(tr("sum.final") + ": ", el("b", "", refs.io.textContent + "% · " + refs.letter.textContent));
           } else if (n70 <= 100) {
-            line.append(tr("sum.need") + " ", el("b", "s-n70", String(Math.max(50, n70))), " ", el("small", "", tr("sum.for70")));
+            line.append(tr("sum.need") + " ", el("b", "s-n70", String(Math.max(50, n70))), " ", el("small", "", forGoal));
           } else {
-            line.append(el("span", "s-n70", tr("sum.none")));
+            line.append(el("span", "s-n70", tr("sum.noneX", {v: targetRd})));
           }
         }
         THRESHOLDS.forEach(function (t, j) {
