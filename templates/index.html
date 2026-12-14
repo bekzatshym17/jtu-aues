@@ -30,6 +30,30 @@
     </a>
     {% endif %}
 
+    <div class="app-add" id="appAdd" hidden>
+        <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="" width="40" height="40">
+        <div><b>{{ t('app.h') }}</b><span id="appIos" hidden>{{ t('app.ios') }}</span></div>
+        <button type="button" id="appBtn" hidden>{{ t('app.btn') }}</button>
+    </div>
+    <script>
+    (function () {
+        // Плашка «установить на телефон»: Android — кнопка браузера, iPhone — подсказка, уже установлено — не показываем
+        var box = document.getElementById("appAdd");
+        if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+            document.getElementById("appIos").hidden = false; box.hidden = false; return;
+        }
+        var ev = null, btn = document.getElementById("appBtn");
+        addEventListener("beforeinstallprompt", function (e) {
+            e.preventDefault(); ev = e; btn.hidden = false; box.hidden = false;
+        });
+        btn.addEventListener("click", function () {
+            if (!ev) return;
+            ev.prompt(); ev.userChoice.then(function () { box.hidden = true; ev = null; });
+        });
+    })();
+    </script>
+
     <section class="calc">
         <a class="story-ring" href="{{ url_for('rules') }}"><span><b>JTU</b></span><span>{{ t('st.ring') }}</span></a>
         <h2 class="calc-q">{{ t('home.q') }}</h2>
