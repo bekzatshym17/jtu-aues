@@ -153,6 +153,21 @@ table.journal td.edit input {
     box-shadow: inset 0 0 0 1px #8fcfb0;
 }
 
+.sum-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin: 12px 0 20px; }
+.ex-card { background: var(--paper, #fff); border: 1px solid var(--line, #e5e5e5); border-radius: 12px; padding: 14px 16px; }
+.sum-h { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.sum-adm { font-size: 12px; font-weight: 700; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: #e6f4ec; color: #1d7a4a; }
+.sum-adm.sum-no { background: #fde8ea; color: #b3122b; }
+.sum-adm.sum-unknown { background: #eee; color: #666; }
+.sum-row { display: flex; gap: 18px; margin: 10px 0 6px; }
+.sum-row div { display: grid; }
+.sum-row dt { font-size: 12px; color: var(--muted, #777); }
+.sum-row dd { margin: 0; font-size: 20px; font-weight: 800; }
+.sum-need { margin: 6px 0 0; font-size: 15px; }
+.sum-need b { font-size: 22px; color: var(--wine, #8a1c2c); }
+.sum-need small, .sum-fc { color: var(--muted, #777); font-size: 12px; }
+.sum-fc { margin: 4px 0 0; }
+details.more > summary { cursor: pointer; font-weight: 700; margin: 18px 0 10px; }
 table.journal td.edit input::placeholder { color: #9aa3ad; opacity: .7; }
 .subj-all { margin: 8px 0 12px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-weight: 700; cursor: pointer; }
 table.journal td.edit input:hover {
@@ -568,6 +583,32 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
             {% endfor %}
 
             {% if result.subjects %}
+            <div class="sum-list">
+                {% for s in result.subjects %}
+                {% set c = s.calc %}
+                {% set n = {} %}{% for m in c.matrix %}{% set _ = n.update({m.target: m.need}) %}{% endfor %}
+                {% set st = c.admission_req.status %}
+                <div class="ex-card" data-sum="{{ loop.index0 }}" data-subj="{{ loop.index0 }}">
+                    <div class="sum-h"><b>{{ s.name }}</b><span class="sum-adm sum-{{ st }}">{{ t('adm.' ~ st) }}</span></div>
+                    <dl class="sum-row">
+                        <div><dt>РК1</dt><dd>{{ s.rk1 if s.rk1 is not none else "—" }}</dd></div>
+                        <div><dt>РК2</dt><dd class="s-rk2">{{ s.rk2 if s.rk2 is not none else "—" }}</dd></div>
+                        <div><dt>{{ t('sum.rd') }}</dt><dd class="s-rd">{{ "≈ " if c.r2_assumed }}{{ c.rd_rounded if c.rd_rounded is not none else "—" }}</dd></div>
+                    </dl>
+                    <p class="sum-need">
+                        {% if s.exam is not none and s.final_percent is not none %}
+                        {{ t('sum.final') }}: <b>{{ s.final_percent }}% · {{ s.letter }}</b>
+                        {% elif n.get(70) is not none %}
+                        {{ t('sum.need') }} <b class="s-n70">{{ n.get(70) }}</b> <small>{{ t('sum.for70') }}</small>
+                        {% else %}
+                        <span class="s-n70">{{ t('sum.none') }}</span>
+                        {% endif %}
+                    </p>
+                    {% if c.r2_assumed %}<p class="sum-fc">{{ t('sum.fc') }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
             <h2>{{ t('an.journal.h') }}</h2>
             <p class="hint">{{ t('an.journal.p') }}</p>
             <div id="journal" class="journal-wrap"></div>
@@ -984,6 +1025,23 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
         c[1].textContent = r1 === null ? "—" : r1.toFixed(1);
         c[2].textContent = r2F === null ? "—" : mark + r2F.toFixed(1);
         c[3].innerHTML = rdF === null ? "—" : "<b>" + mark + rdF.toFixed(1) + "</b>";
+        var card = document.querySelector('[data-sum="' + si + '"]');
+        if (card) {
+          card.querySelector(".s-rk2").textContent = rk2 === null ? "—" : String(rk2);
+          card.querySelector(".s-rd").textContent = rdF === null ? "—" : mark + rdF.toFixed(1);
+          var fc = card.querySelector(".sum-fc");
+          if (fc) fc.style.display = rk2 === null ? "" : "none";
+          var n70 = rdF === null ? 999 : Math.ceil(Math.round(((70 - 0.6 * rdF) / 0.4) * 1e6) / 1e6);
+          var line = card.querySelector(".sum-need");
+          line.textContent = "";
+          if (ik !== null && refs.io && refs.io.textContent !== "—") {
+            line.append(tr("sum.final") + ": ", el("b", "", refs.io.textContent + "% · " + refs.letter.textContent));
+          } else if (n70 <= 100) {
+            line.append(tr("sum.need") + " ", el("b", "s-n70", String(Math.max(50, n70))), " ", el("small", "", tr("sum.for70")));
+          } else {
+            line.append(el("span", "s-n70", tr("sum.none")));
+          }
+        }
         THRESHOLDS.forEach(function (t, j) {
           var need = rdF === null ? 999 : Math.ceil(Math.round(((t - 0.6 * rdF) / 0.4) * 1e6) / 1e6);
           c[4 + j].textContent = need > 100 ? "—" : Math.max(50, need);
@@ -1058,7 +1116,8 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
       others().forEach(function (n) { n.style.display = ""; });
       all.remove();
     });
-    root.insertBefore(all, target);
+    var list = document.querySelector(".sum-list") || target;
+    list.parentNode.insertBefore(all, list);
     document.addEventListener("DOMContentLoaded", function () { others().forEach(function (n) { n.style.display = "none"; }); });
   }
   if (target) {
@@ -1068,6 +1127,8 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
 
             </script>
 
+            <details class="more">
+            <summary>{{ t('sum.more') }}</summary>
             <div class="subject">
                 <h3>{{ t('an.adm.h') }}</h3>
                 <p class="hint">{{ t('an.adm.p') }}</p>
@@ -1218,6 +1279,7 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
                 {% endif %}
             </div>
             {% endfor %}
+            {% if result.subjects %}</details>{% endif %}
 
             <details>
                 <summary>{{ t('an.show') }}</summary>
