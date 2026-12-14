@@ -153,6 +153,8 @@ table.journal td.edit input {
     box-shadow: inset 0 0 0 1px #8fcfb0;
 }
 
+table.journal td.edit input::placeholder { color: #9aa3ad; opacity: .7; }
+.subj-all { margin: 8px 0 12px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-weight: 700; cursor: pointer; }
 table.journal td.edit input:hover {
     background: #e2f6ea;
 }
@@ -818,8 +820,9 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
         tr.appendChild(refs.r2);
         refs.rd = span(el("td", "rating c-rd"));
         tr.appendChild(refs.rd);
-        tr.appendChild(span(inputCell(sub.exam === null ? "" : String(sub.exam),
-          function (v) { st.exam = v; update(); })));
+        refs.exam = span(inputCell(sub.exam === null ? "" : String(sub.exam),
+          function (v) { st.exam = v; update(); }));
+        tr.appendChild(refs.exam);
         refs.io = span(el("td", "c-io"));
         tr.appendChild(refs.io);
         refs.letter = span(el("td", "c-letter"));
@@ -984,6 +987,12 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
         THRESHOLDS.forEach(function (t, j) {
           var need = rdF === null ? 999 : Math.ceil(Math.round(((t - 0.6 * rdF) / 0.4) * 1e6) / 1e6);
           c[4 + j].textContent = need > 100 ? "—" : Math.max(50, need);
+          // бледная подсказка в клетке «Экзамен»: сколько нужно на 70 (стипендия)
+          if (t === 70 && refs.exam) {
+            var ex = refs.exam.querySelector("input");
+            ex.placeholder = need > 100 ? "" : String(Math.max(50, need));
+            if (!refs.exam.classList.contains("is-changed")) refs.exam.title = need > 100 ? "" : tr("need70", {v: ex.placeholder});
+          }
         });
       }
 
@@ -1034,8 +1043,24 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
 
   document.addEventListener("DOMContentLoaded", function () { updaters.forEach(function (fn) { fn(); }); });
 
-  // Пришли с главной (нажали на карточку предмета): прокручиваем к нему
+  // Пришли с главной (нажали на карточку предмета): показываем только этот предмет
   var target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target && /^subj-\d+$/.test(target.id) && subjects.length > 1) {
+    var only = target.id.slice(5);
+    var others = function () {
+      return [].slice.call(document.querySelectorAll('[id^="subj-"], [data-subj]')).filter(function (n) {
+        return (n.id ? n.id.slice(5) : n.getAttribute("data-subj")) !== only;
+      });
+    };
+    var all = el("button", "subj-all", tr("showAll", {n: subjects.length}));
+    all.type = "button";
+    all.addEventListener("click", function () {
+      others().forEach(function (n) { n.style.display = ""; });
+      all.remove();
+    });
+    root.insertBefore(all, target);
+    document.addEventListener("DOMContentLoaded", function () { others().forEach(function (n) { n.style.display = "none"; }); });
+  }
   if (target) {
     setTimeout(function () { target.scrollIntoView({block: "start"}); }, 60);
   }
@@ -1054,7 +1079,7 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
                         </tr>
                         {% for s in result.subjects %}
                         {% set ar = s.calc.admission_req %}
-                        <tr>
+                        <tr data-subj="{{ loop.index0 }}">
                             <td>{{ s.name }}</td>
                             <td>
                                 {% set mark = {"yes": "✓", "possible": "◐", "no": "✗"}.get(ar.status, "—") %}
@@ -1082,7 +1107,7 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
                         </tr>
                         {% for s in result.subjects %}
                         {% if s.calc.matrix %}
-                        <tr data-need="{{ loop.index0 }}">
+                        <tr data-need="{{ loop.index0 }}" data-subj="{{ loop.index0 }}">
                             <td>{{ s.name }}</td>
                             <td>{{ s.calc.r1_used | round(1) if s.calc.r1_used is not none else "—" }}</td>
                             <td>{{ ("≈ " if s.calc.r2_assumed) ~ (s.calc.r2_used | round(1)) if s.calc.r2_used is not none else "—" }}</td>
@@ -1100,7 +1125,7 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
 
             {% for s in result.subjects %}
             {% set c = s.calc %}
-            <div class="subject">
+            <div class="subject" data-subj="{{ loop.index0 }}">
                 <div class="subject-head">
                     <div>
                         <h3>{{ s.name }}</h3>
