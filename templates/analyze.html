@@ -354,6 +354,11 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
     .shot-btn { width: 100%; justify-content: center; padding-top: 14px; padding-bottom: 14px; font-size: 17px; }
     .guide-steps { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: -14px; margin-right: -14px; padding: 0 14px 6px; }
     .guide-steps li { flex: 0 0 78%; scroll-snap-align: center; }
+    /* журнал на телефоне: без кода потока и преподавателя — сразу видны оценки */
+    table.journal .c-teach, table.journal .c-code { display: none; }
+    table.journal td.name { min-width: 92px; max-width: 110px; font-size: 13px; }
+    table.journal td.c-stream { font-size: 13px; white-space: normal; min-width: 70px; }
+    .j-line.c-needs { display: none; }   /* то же самое уже есть в карточке под таблицей */
 }
 @media (prefers-reduced-motion: reduce) { .ph-scroll, .shot-bar span { animation: none; } }
 .shot-or { color: var(--muted); margin: 14px 0 10px; font-size: 14px; }
@@ -828,7 +833,7 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
     titles.push(tr("tk1"), tr("tk1t"), tr("rk1"), tr("r1"));
     for (i = len1 + 1; i <= len1 + len2; i++) titles.push(String(i));
     titles.push(tr("tk2"), tr("tk2t"), tr("rk2"), tr("r2"), tr("rd"), tr("exam"), tr("io"), tr("letter"));
-    titles.forEach(function (t) { head.appendChild(el("th", "", t)); });
+    titles.forEach(function (t, i) { head.appendChild(el("th", i === 2 ? "c-teach" : "", t)); });
     table.appendChild(head);
 
     function span(td) { td.rowSpan = n; return td; }
@@ -837,8 +842,10 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
       var tr = el("tr");
       var comp = st.comps[idx];
       if (idx === 0) tr.appendChild(span(el("td", "name", sub.name)));
-      tr.appendChild(el("td", "", c.stream + " (" + c.type_name + ")"));
-      tr.appendChild(el("td", "", c.teacher));
+      var stream = el("td", "c-stream");
+      stream.append(el("span", "c-code", c.stream + " "), c.type_name);
+      tr.appendChild(stream);
+      tr.appendChild(el("td", "c-teach", c.teacher));
       c.w1.forEach(function (orig, j) {
         tr.appendChild(weekCell(orig, comp.w1[j], function (v) { comp.w1[j] = v; update(); }));
       });
@@ -1134,6 +1141,10 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
   }
   if (target) {
     setTimeout(function () { target.scrollIntoView({block: "start"}); }, 60);
+  } else if (!location.hash) {
+    // после загрузки скриншотов сразу показываем результат, а не форму сверху (важно на телефоне)
+    var res = document.querySelector(".result");
+    if (res) setTimeout(function () { res.scrollIntoView({block: "start"}); }, 60);
   }
 })();
 
