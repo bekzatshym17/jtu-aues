@@ -768,22 +768,31 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
     input.type = "text";
     input.inputMode = "decimal";
     input.value = value;
+    // стёрли клетку из Platonus — сразу считаем по исходной оценке, а при выходе из клетки возвращаем её
+    var base = orig === undefined ? "" : String(orig).trim();
     function paint() {
       var kd = kindOf(input.value);
       td.classList.toggle("is-np", kd === "np");
       td.classList.toggle("is-abs", kd === "abs");
       input.classList.toggle("bad", input.value.trim() !== "" && kd === "bad");
       // клетку из Platonus поменяли: показываем, что было
-      var changed = orig !== undefined && input.value.trim() !== String(orig).trim();
+      var changed = base !== "" && input.value.trim() !== "" && input.value.trim() !== base;
       td.classList.toggle("is-changed", changed);
       td.title = changed ? tr("was", { v: String(orig).trim() || "—" }) : "";
     }
     input.addEventListener("input", function () {
+      var empty = input.value.trim() === "";
+      if (base !== "") input.placeholder = empty ? base : "";
       paint();
-      onChange(input.value);
+      onChange(empty && base !== "" ? base : input.value);
     });
     input.addEventListener("focus", function () { showPop(input); });
     input.addEventListener("blur", function () {
+      if (base !== "" && input.value.trim() === "") {
+        input.value = base;
+        input.placeholder = "";
+        paint();
+      }
       setTimeout(function () { if (popInput === input) hidePop(); }, 120);
     });
     input.addEventListener("keydown", function (e) { if (e.key === "Escape") hidePop(); });
