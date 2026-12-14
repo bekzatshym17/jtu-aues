@@ -153,7 +153,8 @@ table.journal td.edit input {
     box-shadow: inset 0 0 0 1px #8fcfb0;
 }
 
-.sum-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin: 12px 0 20px; }
+.sum-list { display: grid; gap: 10px; }
+.journal-wrap .ex-card { margin: 10px 0 18px; max-width: 420px; }
 .ex-card { background: var(--paper, #fff); border: 1px solid var(--line, #e5e5e5); border-radius: 12px; padding: 14px 16px; }
 .sum-h { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 .sum-adm { font-size: 12px; font-weight: 700; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: #e6f4ec; color: #1d7a4a; }
@@ -1097,6 +1098,9 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
     var node = build(sub, i);
     node.id = "subj-" + i;
     root.appendChild(node);
+    // короткая карточка (РК1, РК2, РД, сколько нужно на экзамене) — сразу под таблицей предмета
+    var card = document.querySelector('[data-sum="' + i + '"]');
+    if (card) node.appendChild(card);
   });
 
   document.addEventListener("DOMContentLoaded", function () { updaters.forEach(function (fn) { fn(); }); });
@@ -1116,8 +1120,7 @@ table.journal td.edit.is-changed input { color: #7a4d00; font-weight: 700; }
       others().forEach(function (n) { n.style.display = ""; });
       all.remove();
     });
-    var list = document.querySelector(".sum-list") || target;
-    list.parentNode.insertBefore(all, list);
+    root.parentNode.insertBefore(all, root);
     document.addEventListener("DOMContentLoaded", function () { others().forEach(function (n) { n.style.display = "none"; }); });
   }
   if (target) {
