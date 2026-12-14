@@ -41,8 +41,9 @@
                 <circle class="dial-fill" id="dialFill" cx="100" cy="100" r="86"/>
             </svg>
             <div class="dial-center">
-                <span class="dial-num" id="dialNum">70</span>
-                <span class="dial-lbl">{{ t('home.rd') }}</span>
+                <input class="dial-num" id="dialNum" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="70"
+                       aria-label="{{ t('home.rd') }}" title="{{ t('home.rd.type') }}">
+                <span class="dial-lbl">{{ t('home.rd') }} ✎</span>
             </div>
         </div>
 
@@ -103,8 +104,8 @@
             if (n <= 75) return "warn";
             return "bad";
         }
-        function draw(rd) {
-            num.textContent = rd;
+        function draw(rd, typed) {
+            if (!typed) num.value = rd; // пока студент печатает, поле не перезаписываем
             fill.style.strokeDashoffset = C * (1 - rd / 100);
             document.querySelectorAll(".need-row").forEach(function (row) {
                 var n = needFor(Number(row.dataset.target), rd);
@@ -129,6 +130,20 @@
             });
         }
         range.addEventListener("input", function () { draw(Number(range.value)); });
+        // РД можно вписать руками: нажал на число — ввёл, например 68.5
+        num.addEventListener("focus", function () { num.select(); });
+        num.addEventListener("input", function () {
+            var v = parseFloat(String(num.value).replace(",", "."));
+            if (isNaN(v) || v < 0 || v > 100) return;
+            range.value = v;
+            draw(v, true);
+        });
+        num.addEventListener("blur", function () {
+            var v = parseFloat(String(num.value).replace(",", "."));
+            if (isNaN(v)) v = Number(range.value);
+            draw(Math.round(Math.min(100, Math.max(0, v)) * 10) / 10);
+        });
+        num.addEventListener("keydown", function (e) { if (e.key === "Enter") num.blur(); });
 
         /* ---------- Мой статус (журнал, сохранённый на этом устройстве) ---------- */
         var box = document.getElementById("status");
