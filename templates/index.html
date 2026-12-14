@@ -7,24 +7,28 @@
 
     <section id="status" class="status" hidden></section>
 
-    <section class="lead">
-        <p class="lead-kick">{{ t('home.kick') }}</p>
+    <section class="hero-b">
+        <p class="hero-kick">{{ t('home.kick') }}</p>
         <h1>{{ t('home.lead.h') }}</h1>
-        <p>{{ t('home.lead.p') }}</p>
+        <p class="hero-sub">{{ t('home.lead.p') }}</p>
+        <a class="hero-btn" href="{{ url_for('analyze') }}#shotForm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            {{ t('home.cta.shot') }}
+        </a>
+        <a class="hero-alt" href="{{ url_for('analyze') }}#paste">{{ t('home.cta.alt') }}</a>
     </section>
 
-    <section class="cta">
-        <a class="cta-btn cta-main" href="{{ url_for('analyze') }}#shotForm">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-            <span>{{ t('home.cta.shot') }}</span>
-        </a>
-        <a class="cta-alt" href="{{ url_for('analyze') }}#paste">{{ t('home.cta.alt') }}</a>
-        {% if cal %}{% set key, start, end, live, days = cal[0] %}
-        <a class="cd-line{{ ' cd-live' if live }}" href="{{ url_for('where') }}#calendar">
-            {{ t(key) }} · {{ t('cal.left.end') if live else t('cal.left.start') }} <b>{{ days }}</b> {{ t('cal.days') }}
-        </a>
-        {% endif %}
-    </section>
+    <ol class="hero-steps">
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span>{{ t('home.s1') }}</li>
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>{{ t('home.s2') }}</li>
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>{{ t('home.s3') }}</li>
+    </ol>
+
+    {% if cal %}{% set key, start, end, live, days = cal[0] %}
+    <a class="hero-cd{{ ' cd-live' if live }}" href="{{ url_for('where') }}#calendar">
+        <span>{{ t(key) }} · {{ t('cal.left.end') if live else t('cal.left.start') }}</span><b>{{ days }} {{ t('cal.days') }}</b>
+    </a>
+    {% endif %}
 
     <section class="calc">
         <a class="story-ring" href="{{ url_for('rules') }}"><span><b>JTU</b></span><span>{{ t('st.ring') }}</span></a>
