@@ -32,7 +32,13 @@
 
     <div class="app-add" id="appAdd" hidden>
         <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="" width="40" height="40">
-        <div><b>{{ t('app.h') }}</b><span id="appIos" hidden>{{ t('app.ios') }}</span></div>
+        <div><b>{{ t('app.h') }}</b>
+            <ol class="app-steps" id="appIos" hidden>
+                <li>{{ t('app.i1') }} <span class="app-share" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 11v10h14V11"/></svg></span></li>
+                <li>{{ t('app.i2') }}</li>
+                <li>{{ t('app.i3') }}</li>
+            </ol>
+        </div>
         <button type="button" id="appBtn" hidden>{{ t('app.btn') }}</button>
     </div>
     <script>
