@@ -1216,3 +1216,5 @@ input.dial-num { border-bottom-color: var(--line); }
              border-radius: 6px; background: var(--wash); color: #0a84ff; }
 .app-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .app-add { align-items: flex-start; }
+.app-share { font-weight: 800; color: #444; }
+#appIos .app-share { color: #0a84ff; }
