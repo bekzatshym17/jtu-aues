@@ -1207,3 +1207,12 @@ input.dial-num { border-bottom-color: var(--line); }
 .share-btn { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 4px; padding: 12px 18px; border: 0; border-radius: 12px;
              background: var(--wine); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .share-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* iPhone: установка — три понятных шага вместо одной строки */
+.app-steps { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13px; color: var(--ink); }
+.app-steps[hidden] { display: none; }
+.app-steps li::marker { color: var(--wine); font-weight: 800; }
+.app-share { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; vertical-align: -6px;
+             border-radius: 6px; background: var(--wash); color: #0a84ff; }
+.app-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app-add { align-items: flex-start; }
