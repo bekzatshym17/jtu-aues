@@ -38,6 +38,11 @@
                 <li>{{ t('app.i2') }}</li>
                 <li>{{ t('app.i3') }}</li>
             </ol>
+            <ol class="app-steps" id="appAnd" hidden>
+                <li>{{ t('app.a1') }} <span class="app-share" aria-hidden="true">⋮</span></li>
+                <li>{{ t('app.a2') }}</li>
+                <li>{{ t('app.a3') }}</li>
+            </ol>
         </div>
         <button type="button" id="appBtn" hidden>{{ t('app.btn') }}</button>
     </div>
@@ -53,6 +58,10 @@
         addEventListener("beforeinstallprompt", function (e) {
             e.preventDefault(); ev = e; btn.hidden = false; box.hidden = false;
         });
+        // Android без кнопки браузера (WhatsApp, Firefox, Samsung): через 3 с показываем шаги вручную
+        if (/Android/.test(navigator.userAgent)) setTimeout(function () {
+            if (!ev) { document.getElementById("appAnd").hidden = false; box.hidden = false; }
+        }, 3000);
         btn.addEventListener("click", function () {
             if (!ev) return;
             ev.prompt(); ev.userChoice.then(function () { box.hidden = true; ev = null; });
